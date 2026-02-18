@@ -1,0 +1,595 @@
+:root {
+    --primary: #0d6efd;
+    --danger: #dc3545;
+    --success: #198754;
+    --warning: #ffc107;
+    --dark: #212529;
+    --light-bg: #f4f6f9;
+  }
+  
+  body { 
+    background-color: var(--light-bg); 
+    font-family: 'Segoe UI', system-ui, sans-serif; 
+    color: var(--dark); 
+    overflow-x: hidden; 
+  }
+
+  /* ========================================= */
+  /* 1. КЕРУВАННЯ ШАРАМИ (Z-INDEX LAYERS)      */
+  /* ========================================= */
+  
+  /* РІВЕНЬ 0: Карта */
+  #map { z-index: 1; }
+
+  /* РІВЕНЬ 0.5: Інтерфейс карти */
+  .map-widget-panel, .map-sidebar, .map-left-menu, .btn-close-map { z-index: 1000; }
+  .leaflet-popup-pane { z-index: 1010; }
+  .navbar { z-index: 1020; }
+
+  /* РІВЕНЬ 1: Автозаповнення та фон */
+  .autocomplete-list { z-index: 1050; }
+  .modal-backdrop { z-index: 1040; }
+  .modal { z-index: 1050; }
+
+  /* РІВЕНЬ 2: Списки (Залучені, Ремонт) */
+  #activeMissionsModal { z-index: 1060 !important; }
+  
+  /* РІВЕНЬ 3: Інформаційні вікна (Маршрутний лист, Картка ремонту) */
+  /* Мають перекривати списки */
+  #infoDeployModal, 
+  #infoRepairModal,
+  #deployModal, 
+  #repairModal, 
+  #finishDeployModal, 
+  #finishRepairModal,
+  #infoModal,
+  #printModal { 
+      z-index: 1080 !important; 
+  }
+
+  /* РІВЕНЬ 4: Детальна картка (НАЙВИЩИЙ - ПОВЕРХ ВСЬОГО) */
+  /* Це вікно має перекривати навіть маршрутний лист */
+  #detailModal, #profileModal { 
+      z-index: 1100 !important; 
+  }
+
+  /* Фікс для затемнення: щоб фон підлаштовувався під рівні вікон */
+  .modal-backdrop.show:nth-of-type(2) { z-index: 1070 !important; } /* Фон для вікна рівня 3 */
+  .modal-backdrop.show:nth-of-type(3) { z-index: 1090 !important; } /* Фон для вікна рівня 4 */
+
+
+  /* ========================================= */
+  /* 2. ДЕТАЛЬНА КАРТКА (ВІЗУАЛ)               */
+  /* ========================================= */
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+  .detail-item { background: white; border: 1px solid #f1f3f5; border-radius: 12px; padding: 12px; transition: all 0.2s; display: flex; flex-direction: column; }
+  .detail-item:hover { border-color: var(--primary); box-shadow: 0 5px 15px rgba(0,0,0,0.05); transform: translateY(-2px); }
+  .detail-label { font-size: 0.7rem; text-transform: uppercase; color: #adb5bd; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; }
+  .detail-label i { margin-right: 6px; color: var(--primary); font-size: 0.9rem; }
+  .detail-value { font-size: 0.95rem; font-weight: 700; color: var(--dark); word-break: break-word; line-height: 1.3; }
+  .control-panel { border: 1px dashed #dee2e6; border-radius: 12px; padding: 15px; background: #f8f9fa; }
+
+  /* ========================================= */
+  /* 3. ТАБЛИЦІ ТА СПИСКИ                      */
+  /* ========================================= */
+  .inner-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
+  .inner-table tr { background: white; transition: transform 0.2s, box-shadow 0.2s; }
+  .inner-table tr:hover { transform: scale(1.002); box-shadow: 0 4px 12px rgba(0,0,0,0.08); z-index: 5; position: relative; }
+  .inner-table td { padding: 12px 15px; vertical-align: middle; border: none; }
+  .inner-table td:first-child { border-radius: 8px 0 0 8px; border-left: 1px solid #f0f0f0; }
+  .inner-table td:last-child { border-radius: 0 8px 8px 0; border-right: 1px solid #f0f0f0; }
+  
+  /* Картки в списках (Modal List) */
+  .hover-card { transition: all 0.2s; cursor: pointer; border-left: 4px solid transparent; }
+  .hover-card:hover { transform: translateX(5px); background-color: #f8f9fa; border-left-color: var(--primary); box-shadow: 0 4px 15px rgba(0,0,0,0.1) !important; }
+
+  /* Групи підрозділів */
+  .unit-card { background: white; border-radius: 12px; margin-bottom: 12px; border: 1px solid rgba(0,0,0,0.05); overflow: hidden; }
+  .unit-header { padding: 15px 20px; background: white; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: background 0.2s; }
+  .unit-header:hover { background: #f8f9fa; }
+  .unit-header.active { background: #eef5ff; border-bottom: 1px solid #e0e0e0; }
+  .unit-title { font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 10px; }
+  .unit-stats { display: flex; gap: 10px; align-items: center; }
+  .unit-arrow { transition: transform 0.3s ease; color: #adb5bd; }
+  .unit-header.active .unit-arrow { transform: rotate(180deg); color: var(--primary); }
+  .unit-body { display: none; background: #fafbfc; border-top: 1px solid #f0f0f0; padding: 0; }
+
+  /* ========================================= */
+  /* 4. ЕЛЕМЕНТИ ІНТЕРФЕЙСУ (UI)               */
+  /* ========================================= */
+  .filter-btn { border-radius: 50px; padding: 8px 24px; font-weight: 600; border: 1px solid #dee2e6; background: white; color: #6c757d; transition: 0.2s; margin-right: 8px; }
+  .filter-btn.active, .filter-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+  
+  .search-modern { border-radius: 50px; border: 1px solid #dee2e6; padding-left: 45px; height: 48px; }
+  .search-modern:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25); }
+
+  /* Картки статистики (Dashboard) */
+  .stat-card { border: 3px solid transparent !important; border-radius: 12px; background: white; transition: all 0.2s; cursor: pointer; height: 100%; }
+  .stat-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important; }
+  .stat-card.active { border-color: var(--primary) !important; background-color: #eef5ff !important; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(13, 110, 253, 0.2); }
+  
+  /* Бейджі (ОСНОВНИЙ СТИЛЬ) */
+  .badge-stat { font-size: 0.75rem; padding: 4px 10px; border-radius: 20px; font-weight: 600; min-width: 30px; text-align: center; }
+  .bs-total { background: #e9ecef; color: var(--dark); }
+  .bs-free { background: rgba(25, 135, 84, 0.1); color: var(--success); }
+  .bs-busy { background: rgba(220, 53, 69, 0.1); color: var(--danger); }
+  .bs-repair { background: rgba(255, 193, 7, 0.15); color: #856404; }
+
+  /* ========================================= */
+  /* 5. КАРТА ТА ВІДЖЕТИ                       */
+  /* ========================================= */
+  #map { width: 100%; height: 100%; background: #e5e5e5; }
+  
+  /* ПРАВИЙ ВІДЖЕТ */
+  .map-widget-panel { 
+      position: absolute; top: 80px; right: 20px; width: 280px; 
+      background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(15px); 
+      -webkit-backdrop-filter: blur(15px);
+      border-radius: 20px; padding: 20px; 
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.5); 
+      z-index: 1000; font-family: 'Segoe UI', sans-serif;
+      transition: transform 0.3s ease;
+      /* Стилі для активних кнопок на карті */
+      .stat-box { cursor: pointer; } /* Курсор-рука */
+
+      /* Активний стан (натиснуто) */
+      .stat-box.active {
+          background: white;
+          box-shadow: inset 0 0 0 2px var(--primary); /* Синя рамка всередині */
+          transform: translateY(1px);
+      }
+
+      /* Кольорова підсвітка для кожної категорії */
+      .sb-total.active { box-shadow: inset 0 0 0 2px #6c757d; }
+      .sb-busy.active { box-shadow: inset 0 0 0 2px #dc3545; background-color: #fff5f5; }
+      .sb-free.active { box-shadow: inset 0 0 0 2px #198754; background-color: #f0fff4; }
+      .sb-repair.active { box-shadow: inset 0 0 0 2px #ffc107; background-color: #fff9db; }
+  }
+  .map-widget-panel:hover { transform: translateY(-2px); }
+
+  .widget-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 10px; }
+  .widget-title { font-size: 0.9rem; font-weight: 800; text-transform: uppercase; color: #212529; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
+  
+  .live-indicator { width: 8px; height: 8px; background-color: #dc3545; border-radius: 50%; animation: pulse-red 2s infinite; }
+  @keyframes pulse-red { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(220, 53, 69, 0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); } }
+
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px; }
+  .stat-box { background: rgba(255,255,255,0.6); border-radius: 12px; padding: 10px; text-align: center; transition: all 0.2s; border: 1px solid transparent; cursor: default; }
+  .stat-box:hover { background: white; box-shadow: 0 4px 10px rgba(0,0,0,0.05); transform: scale(1.02); }
+    /* --- ДОДАЙ ЦЕ В css.txt ДЛЯ КОЛЬОРОВИХ ІКОНОК --- */
+
+  /* Кольори іконок у віджеті */
+  .sb-total .stat-icon { color: #6c757d; }         /* Сірий для "Всього" */
+  .sb-busy .stat-icon { color: var(--danger); }    /* Червоний для "Залучено" */
+  .sb-free .stat-icon { color: var(--success); }   /* Зелений для "Вільні" */
+  .sb-repair .stat-icon { color: var(--warning); } /* Жовтий для "Ремонт" */
+
+/* ІСТОРІЯ ТА АНАЛІТИКА */
+.mini-stat-card {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    padding: 10px 15px;
+    text-align: center;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.mini-stat-value {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--dark);
+    line-height: 1.1;
+    margin-bottom: 2px;
+}
+.mini-stat-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    color: #6c757d;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+.search-sm {
+    border-radius: 20px;
+    font-size: 0.85rem;
+    padding-left: 10px;
+}
+.search-sm:focus {
+    box-shadow: none;
+    border-color: #dee2e6;
+}
+/* Стилі для розширеної історії */
+.mini-stat-card {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.mini-stat-value {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #212529;
+    line-height: 1.1;
+    margin-bottom: 2px;
+}
+.mini-stat-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    color: #6c757d;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+.search-sm {
+    border-radius: 20px;
+    font-size: 0.9rem;
+    padding-left: 15px;
+}
+
+
+    /* Стиль елемента списку */
+    .autocomplete-item {
+        padding: 8px 12px;
+        cursor: pointer;
+        border-bottom: 1px solid #f0f0f0;
+        transition: background 0.2s;
+    }
+    .autocomplete-item:hover {
+        background-color: #f8f9fa;
+    }
+    /* Заголовок (номер + бейдж) */
+    .ac-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2px;
+    }
+    .ac-plate {
+        font-weight: bold;
+        font-size: 1.1em;
+        color: #212529;
+    }
+    /* Модель авто (сірим, знизу) */
+    .ac-model {
+        font-size: 0.85em;
+        color: #6c757d;
+        white-space: nowrap; 
+        overflow: hidden; 
+        text-overflow: ellipsis;
+        display: block;
+    }
+    /* Стиль для недоступних (зайнятих) машин */
+    .autocomplete-item.disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        background-color: #fff5f5; /* Світло-червоний фон */
+    }
+    .autocomplete-item.disabled:hover {
+        background-color: #fff5f5;
+    }
+    .status-badge {
+        font-size: 0.7em;
+        padding: 2px 6px;
+        border-radius: 4px;
+        text-transform: uppercase;
+        font-weight: bold;
+        margin-left: 8px;
+    }
+
+  /* КОЛІР ЦИФР У ВІДЖЕТІ (ЧОРНИЙ) */
+  .stat-value { font-size: 1.4rem; font-weight: 800; line-height: 1; display: block; color: #212529 !important; }
+  
+  .sb-total:hover { border-color: #6c757d; }
+  .sb-busy:hover { border-color: #dc3545; }
+  .sb-free:hover { border-color: #198754; }
+  .sb-repair:hover { border-color: #ffc107; }
+  .stat-icon { font-size: 1.2rem; margin-bottom: 4px; display: block; }
+  .stat-label { font-size: 0.65rem; text-transform: uppercase; font-weight: 700; color: #adb5bd; margin-top: 4px; display: block; }
+
+  .btn-print-widget { width: 100%; background: linear-gradient(135deg, #212529, #343a40); color: white; border: none; border-radius: 10px; padding: 10px; font-weight: 600; font-size: 0.85rem; display: flex; justify-content: center; align-items: center; gap: 8px; transition: all 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+  .btn-print-widget:hover { background: black; transform: translateY(-1px); }
+
+  /* ЛІВА ПАНЕЛЬ УПРАВЛІННЯ */
+  .map-left-ui { position: absolute; bottom: 30px; left: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 15px; align-items: flex-start; max-height: 80vh; }
+  .map-left-menu { display: flex; flex-direction: column; gap: 10px; }
+  .menu-capsule { background: white; border: none; padding: 8px 15px; border-radius: 50px; font-weight: 700; box-shadow: 0 4px 10px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 10px; transition: transform 0.2s; width: fit-content; }
+  .menu-capsule:hover { transform: scale(1.05); }
+  .cap-red { color: var(--danger); } .cap-green { color: var(--success); }
+  
+  .mission-sidebar { 
+      width: 400px; /* РОЗШИРИВ ВІКНО */
+      background: rgba(255, 255, 255, 0.95); 
+      backdrop-filter: blur(15px); 
+      border-radius: 15px; 
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2); 
+      overflow: hidden; 
+      display: flex; flex-direction: column; 
+      max-height: 500px; 
+      animation: slideUp 0.3s ease-out; 
+      border: 1px solid rgba(0,0,0,0.1); 
+      margin-bottom: 10px; /* ОПУСТИВ КНОПКИ НИЖЧЕ */
+  }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .sidebar-header { padding: 15px; background: #f8f9fa; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+  .sidebar-content { overflow-y: auto; max-height: 450px; }
+  .mission-item { padding: 12px 15px; border-bottom: 1px solid #f1f1f1; cursor: pointer; transition: all 0.2s; }
+  .mission-item:hover { background: #fff5f5; padding-left: 20px; }
+
+  /* Кнопка закриття карти */
+  .btn-close-map { position: absolute; bottom: 30px; right: 30px; width: 50px; height: 50px; border-radius: 50%; background: var(--dark); color: white; border: none; box-shadow: 0 5px 20px rgba(0,0,0,0.3); display: flex; justify-content: center; align-items: center; font-size: 1.5rem; z-index: 1000; }
+
+  /* Попап підрозділу */
+  .leaflet-popup-content-wrapper { padding: 0; border-radius: 12px; overflow: hidden; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+  .leaflet-popup-content { margin: 0; width: 250px !important; }
+  .unit-popup-header { font-weight: bold; font-size: 1rem; border-bottom: 1px solid #eee; padding: 12px 15px; background: #f8f9fa; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+  .unit-stat-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.2s; font-size: 0.9rem; }
+  .unit-stat-row:hover { background: #eef5ff; color: var(--primary); }
+
+  /* Маркери */
+  .map-marker-pin { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.3); font-size: 1.2rem; transition: transform 0.2s; }
+  .map-marker-pin:hover { transform: scale(1.2); z-index: 1000 !important; }
+  .marker-green { background: #198754; color: white; }
+  .marker-red { background: #dc3545; color: white; }
+  .marker-yellow { background: #ffc107; color: black; }
+  .marker-blue { background: #0d6efd; color: white; }
+
+  /* ========================================= */
+  /* 6. ЖИВИЙ ПОШУК (AUTOCOMPLETE)             */
+  /* ========================================= */
+  .autocomplete-list { position: absolute; width: 100%; top: 100%; left: 0; max-height: 250px; overflow-y: auto; background: white; border: 1px solid #dee2e6; border-top: none; border-radius: 0 0 8px 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.15); }
+  .autocomplete-item { padding: 10px 15px; cursor: pointer; border-bottom: 1px solid #f8f9fa; font-size: 0.9rem; display: flex; align-items: center; color: #495057; transition: all 0.1s; }
+  .autocomplete-item:hover { background-color: #eef5ff; color: var(--primary); padding-left: 20px; }
+  .autocomplete-item i { margin-right: 10px; color: #adb5bd; }
+  .autocomplete-item:hover i { color: var(--primary); }
+
+  /* ========================================= */
+  /* 7. LOADER & LOGIN                         */
+  /* ========================================= */
+  .loader-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #fff; z-index: 9999; display: flex; justify-content: center; align-items: center; flex-direction: column; }
+  .gears-container { position: relative; width: 80px; height: 80px; margin-bottom: 15px; }
+  .gear-big { position: absolute; top: 0; left: 0; font-size: 3.5rem; color: var(--primary); animation: spin 4s infinite linear; }
+  .gear-small { position: absolute; bottom: 0; right: 0; font-size: 2rem; color: #6c757d; animation: spin 2s infinite linear reverse; }
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+  #login-screen { background: linear-gradient(-45deg, #eef2f3, #8e9eab, #dbe6f6); background-size: 400% 400%; animation: gradientBG 15s ease infinite; position: relative; }
+  .login-card { width: 400px; background: rgba(255,255,255,0.85); backdrop-filter: blur(20px); border-radius: 30px; padding: 3rem 2rem; box-shadow: 0 25px 50px rgba(0,0,0,0.15); }
+  .btn-login { border-radius: 50px; padding: 12px; font-weight: 700; background: linear-gradient(90deg, #0d6efd, #0b5ed7); border: none; width: 100%; color: white; }
+  @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+  /* ========================================= */
+  /* 8. ДРУК                                   */
+  /* ========================================= */
+  @media print { 
+      body > *:not(#print-area):not(#dashboard-view) { display: none !important; } 
+      body.printing-map #dashboard-view { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; } 
+      .map-widget-panel, .map-left-menu, .btn-close-map, .leaflet-control-zoom, .map-sidebar { display: none !important; } 
+      #print-area { display: block !important; padding: 20px; } 
+      .print-table { width: 100%; border-collapse: collapse; margin-top: 20px; } 
+      .print-table th, .print-table td { border: 1px solid black; padding: 5px; font-size: 11pt; } 
+      @page { size: landscape; margin: 1cm; } 
+  }
+
+  /* === ВИПРАВЛЕННЯ (ЧИСТІ ЦИФРИ В ПОПАПІ) === */
+  /* Робимо цифри в попапі чорними і без фону */
+  .stat-badge {
+      background-color: transparent !important;
+      color: #212529 !important;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 0;
+  }
+    /* Стилі для карток контролю оновлень */
+  .stat-card { cursor: pointer; transition: all 0.2s; }
+  .stat-card:hover { transform: translateY(-3px); }
+
+  /* Активний стан фільтру */
+  .stat-card.active { 
+      border: 2px solid var(--primary) !important; 
+      background-color: #f0f8ff !important; /* Легкий блакитний фон */
+  }
+      /* 1. СТАРІ АНІМАЦІЇ (ГАРАЖ, ЗЧІПКА) - БЕЗ ЗМІН */
+    .garage-scene { width: 100%; height: 140px; background-color: #e9ecef; border-radius: 8px; display: flex; justify-content: center; align-items: flex-end; position: relative; overflow: hidden; border: 2px solid #dee2e6; box-shadow: inset 0 5px 15px rgba(0,0,0,0.05); }
+    .garage-truck-icon { width: 80px; height: auto; color: #343a40; z-index: 1; margin-bottom: 15px; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.1)); }
+    .garage-door-animated { position: absolute; top: 0; left: 0; width: 100%; height: 0; background: repeating-linear-gradient(180deg, #ced4da 0px, #ced4da 10px, #adb5bd 10px, #adb5bd 12px); transition: height 1.5s cubic-bezier(0.4, 0, 0.2, 1); z-index: 10; border-bottom: 5px solid #6c757d; box-shadow: 0 5px 10px rgba(0,0,0,0.1); }
+    .garage-label { position: absolute; bottom: 0; width: 100%; text-align: center; color: #495057; font-size: 0.75rem; font-weight: bold; z-index: 20; text-transform: uppercase; letter-spacing: 1px; background: rgba(255,255,255,0.7); padding: 4px 0; border-top: 1px solid #dee2e6; }
+    .deploy-scene { width: 100%; height: 120px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f8f9fa; border-radius: 8px; border: 1px solid #dee2e6; }
+    .road-line { position: absolute; width: 80%; height: 4px; background: repeating-linear-gradient(to right, #adb5bd, #adb5bd 15px, transparent 15px, transparent 30px); z-index: 1; top: 65%; }
+    .moving-red-truck { position: absolute; z-index: 5; top: 40%; width: 60px; animation: driveRoute 3.5s linear infinite; filter: drop-shadow(0 4px 2px rgba(0,0,0,0.2)); }
+    @keyframes driveRoute { 0% { left: -60px; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+    .docking-container { height: 110px; border-radius: 12px; background-color: #fff; border: 2px dashed #dee2e6; position: relative; display: flex; align-items: center; justify-content: center; margin-bottom: 15px; overflow: hidden; }
+    .icon-tractor { width: 70px; height: auto; position: absolute; transition: all 0.7s cubic-bezier(0.68, -0.55, 0.27, 1.55); left: 20px; z-index: 2; color: #212529; }
+    .icon-trailer { width: 52px; height: auto; position: absolute; transition: all 0.7s cubic-bezier(0.68, -0.55, 0.27, 1.55); right: -80px; opacity: 0; z-index: 1; color: #0d6efd; }
+    .icon-chain { position: absolute; font-size: 2.5rem; color: #198754; top: 55%; left: 50%; transform: translate(-50%, -50%) scale(0); transition: all 0.4s ease-in-out; transition-delay: 0.4s; z-index: 5; background: white; border-radius: 50%; padding: 0 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .docking-container.paired .icon-tractor { left: calc(50% - 95px); }
+    .docking-container.paired .icon-trailer { right: calc(50% - 85px); opacity: 1; }
+    .docking-container.paired .icon-chain { transform: translate(-50%, -50%) scale(1); }
+    .custom-table tbody tr { transition: all 0.2s ease-in-out; cursor: pointer; }
+    .custom-table tbody tr:hover { background-color: #f8f9fa !important; transform: scale(1.005); box-shadow: 0 4px 10px rgba(0,0,0,0.05); z-index: 1; position: relative; }
+    .fade-transition { animation: fadeInScreen 0.4s ease-in-out; }
+    @keyframes fadeInScreen { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* === 2. КНОПКА В ХЕДЕРІ === */
+    .btn-circle-update {
+        width: 40px; height: 40px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center;
+        transition: all 0.3s ease; border: none; background-color: #212529; color: white; margin-right: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .btn-circle-update:hover { background-color: #343a40; transform: scale(1.1); }
+    .spin-animation { animation: spin-icon 1s linear infinite; }
+    @keyframes spin-icon { 100% { transform: rotate(360deg); } }
+
+    /* === 3. ОВЕРЛЕЙ (БІЛИЙ ЕКРАН) === */
+    #truck-loader-overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background-color: #ffffff; z-index: 99999;
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        opacity: 0; visibility: hidden; transition: opacity 0.3s ease;
+    }
+    #truck-loader-overlay.active { opacity: 1; visibility: visible; }
+    
+    .loader-text { 
+        margin-top: 60px; font-weight: bold; color: #212529; font-size: 1.2rem; 
+        text-transform: uppercase; letter-spacing: 2px; 
+    }
+
+/* ========================================= */
+/* 9. АНІМАЦІЯ ВАНТАЖІВКИ (ОРИГІНАЛ)         */
+/* ========================================= */
+#truck-loader-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background-color: rgba(255, 255, 255, 0.95); z-index: 99999;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    opacity: 0; visibility: hidden; transition: opacity 0.3s ease;
+}
+#truck-loader-overlay.active { opacity: 1; visibility: visible; }
+
+.order {
+    --primary: #dc3545; /* Червоний колір машини */
+    --primary-light: #f87171;
+    --dark: #212529;
+    --grey-dark: #3F4656;
+    --grey: #6C7486;
+    --grey-light: #CDD9ED;
+    --white: #FFF;
+    --green: #198754;
+    --sand: #fbbf24;
+    --sand-light: #fcd34d;
+
+    -webkit-appearance: none; -moz-appearance: none; appearance: none;
+    border: 0; background: var(--dark); position: relative;
+    height: 63px; width: 240px; padding: 0; outline: none;
+    border-radius: 32px;
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+    overflow: hidden;
+    transform: scale(1.5); /* Робимо більшою по центру */
+}
+.order span {
+    --o: 1; position: absolute; left: 0; right: 0; text-align: center; top: 19px; line-height: 24px;
+    color: var(--white); font-size: 16px; font-weight: 500; opacity: var(--o); transition: opacity 0.3s ease;
+}
+.order span.default { transition-delay: 0.3s; }
+.order span.success { --offset: 16px; --o: 0; }
+.order span.success svg {
+    width: 12px; height: 10px; display: inline-block; vertical-align: top; fill: none; margin: 7px 0 0 4px;
+    stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 16px; stroke-dashoffset: var(--offset); transition: stroke-dashoffset 0.3s ease;
+}
+.order .lines {
+    opacity: 0; position: absolute; height: 3px; background: var(--white); border-radius: 2px; width: 6px; top: 30px; left: 100%;
+    box-shadow: 15px 0 0 var(--white), 30px 0 0 var(--white), 45px 0 0 var(--white), 60px 0 0 var(--white), 75px 0 0 var(--white), 90px 0 0 var(--white), 105px 0 0 var(--white), 120px 0 0 var(--white), 135px 0 0 var(--white), 150px 0 0 var(--white), 165px 0 0 var(--white), 180px 0 0 var(--white), 195px 0 0 var(--white), 210px 0 0 var(--white), 225px 0 0 var(--white), 240px 0 0 var(--white), 255px 0 0 var(--white), 270px 0 0 var(--white), 285px 0 0 var(--white), 300px 0 0 var(--white), 315px 0 0 var(--white), 330px 0 0 var(--white);
+}
+.order .back, .order .box { --start: var(--white); --stop: var(--grey-light); border-radius: 2px; background: linear-gradient(var(--start), var(--stop)); position: absolute; }
+.order .truck { width: 60px; height: 41px; left: 100%; z-index: 1; top: 11px; position: absolute; transform: translateX(24px); }
+.order .truck:before, .order .truck:after { --r: -90deg; content: ""; height: 2px; width: 20px; right: 58px; position: absolute; display: block; background: var(--white); border-radius: 1px; transform-origin: 100% 50%; transform: rotate(var(--r)); }
+.order .truck:before { top: 4px; }
+.order .truck:after { --r: 90deg; bottom: 4px; }
+.order .truck .back { left: 0; top: 0; width: 60px; height: 41px; z-index: 1; }
+.order .truck .front { overflow: hidden; position: absolute; border-radius: 2px 9px 9px 2px; width: 26px; height: 41px; left: 60px; }
+.order .truck .front:before, .order .truck .front:after { content: ""; position: absolute; display: block; }
+.order .truck .front:before { height: 13px; width: 2px; left: 0; top: 14px; background: linear-gradient(var(--grey), var(--grey-dark)); }
+.order .truck .front:after { border-radius: 2px 9px 9px 2px; background: var(--primary); width: 24px; height: 41px; right: 0; }
+.order .truck .front .window { overflow: hidden; border-radius: 2px 8px 8px 2px; background: var(--primary-light); transform: perspective(4px) rotateY(3deg); width: 22px; height: 41px; position: absolute; left: 2px; top: 0; z-index: 1; transform-origin: 0 50%; }
+.order .truck .front .window:before, .order .truck .front .window:after { content: ""; position: absolute; right: 0; }
+.order .truck .front .window:before { top: 0; bottom: 0; width: 14px; background: var(--dark); }
+.order .truck .front .window:after { width: 14px; top: 7px; height: 4px; position: absolute; background: rgba(255, 255, 255, 0.14); transform: skewY(14deg); box-shadow: 0 7px 0 rgba(255, 255, 255, 0.14); }
+.order .truck .light { width: 3px; height: 8px; left: 83px; transform-origin: 100% 50%; position: absolute; border-radius: 2px; transform: scaleX(0.8); background: #f0dc5f; }
+.order .truck .light:before { content: ""; height: 4px; width: 7px; opacity: 0; transform: perspective(2px) rotateY(-15deg) scaleX(0.94); position: absolute; transform-origin: 0 50%; left: 3px; top: 50%; margin-top: -2px; background: linear-gradient(90deg, #f0dc5f, rgba(240, 220, 95, 0.7), rgba(240, 220, 95, 0)); }
+.order .truck .light.top { top: 4px; }
+.order .truck .light.bottom { bottom: 4px; }
+.order .box { --start: var(--sand-light); --stop: var(--sand); width: 21px; height: 21px; right: 100%; top: 21px; }
+.order .box:before, .order .box:after { content: ""; top: 10px; position: absolute; left: 0; right: 0; }
+.order .box:before { height: 3px; margin-top: -1px; background: rgba(0, 0, 0, 0.1); }
+.order .box:after { height: 1px; background: rgba(0, 0, 0, 0.15); }
+
+.order.animate .default { --o: 0; transition-delay: 0s; }
+.order.animate .success { --offset: 0; --o: 1; transition-delay: 7s; }
+.order.animate .success svg { transition-delay: 7.3s; }
+.order.animate .truck { animation: truck 10s ease forwards; }
+.order.animate .truck:before { animation: door1 2.4s ease forwards 0.3s; }
+.order.animate .truck:after { animation: door2 2.4s ease forwards 0.6s; }
+.order.animate .truck .light:before, .order.animate .truck .light:after { animation: light 10s ease forwards; }
+.order.animate .box { animation: box 10s ease forwards; }
+.order.animate .lines { animation: lines 10s ease forwards; }
+
+@keyframes truck { 10%, 30% { transform: translateX(-164px); } 40% { transform: translateX(-104px); } 60% { transform: translateX(-224px); } 75%, 100% { transform: translateX(24px); } }
+@keyframes lines { 0%, 30% { opacity: 0; transform: scaleY(0.7) translateX(0); } 35%, 65% { opacity: 1; } 70% { opacity: 0; } 100% { transform: scaleY(0.7) translateX(-400px); } }
+@keyframes light { 0%, 30% { opacity: 0; transform: perspective(2px) rotateY(-15deg) scaleX(0.88); } 40%, 100% { opacity: 1; transform: perspective(2px) rotateY(-15deg) scaleX(0.94); } }
+@keyframes door1 { 30%, 50% { transform: rotate(32deg); } }
+@keyframes door2 { 30%, 50% { transform: rotate(-32deg); } }
+@keyframes box { 8%, 10% { transform: translateX(40px); opacity: 1; } 25% { transform: translateX(112px); opacity: 1; } 26% { transform: translateX(112px); opacity: 0; } 27%, 100% { transform: translateX(0px); opacity: 0; } }
+/* === АНІМАЦІЯ ПОВЕРНЕННЯ === */
+.order.is-return .truck {
+    animation: truck-return 10s ease forwards !important;
+    transform: scaleX(-1); /* Машина розвертається */
+}
+.order.is-return .box {
+    animation: box-return 10s ease forwards !important;
+}
+.order.is-return .lines {
+    display: none; /* При паркуванні лінії швидкості не потрібні */
+}
+@keyframes truck-return { 
+    0%, 10% { transform: translateX(200px) scaleX(-1); } /* Виїжджає справа */
+    30%, 80% { transform: translateX(24px) scaleX(-1); }  /* Зупиняється в центрі */
+    100% { transform: translateX(-300px) scaleX(-1); }   /* Їде вліво */
+}
+@keyframes box-return { 
+    0%, 25% { opacity: 0; transform: translate(112px, -10px); } 
+    30%, 40% { opacity: 1; transform: translate(112px, -10px); } /* З'являється в кузові */
+    45%, 100% { opacity: 1; transform: translate(112px, 35px); } /* Падає на землю */
+}
+/* === ВАНТАЖІВКА НА КАРТІ === */
+.map-moving-truck {
+    position: relative; width: 86px; height: 41px; 
+    transform: scale(0.6); transform-origin: center;
+    transition: transform 0.1s linear; /* Плавний поворот */
+}
+.map-moving-truck .back { 
+    background: linear-gradient(#FFF, #CDD9ED); border-radius: 2px; 
+    width: 60px; height: 41px; position: absolute; left: 0; top: 0; 
+    box-shadow: inset 0 0 2px rgba(0,0,0,0.3); 
+}
+.map-moving-truck .front { 
+    position: absolute; border-radius: 2px 9px 9px 2px; width: 26px; height: 41px; 
+    left: 60px; background: #dc3545; box-shadow: inset -2px 0 5px rgba(0,0,0,0.2); 
+}
+.map-moving-truck .window { 
+    background: #212529; width: 14px; height: 35px; position: absolute; 
+    left: 6px; top: 3px; border-radius: 2px 6px 6px 2px; 
+}
+/* === СУЧАСНІ АНІМАЦІЇ === */
+/* Плавна поява сторінок та модалок знизу вгору */
+.fade-in-up {
+    animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Ефект "дихання" карток при наведенні */
+.hover-scale {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.hover-scale:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1) !important;
+}
+
+/* Красива поява рядків таблиці (каскадом) */
+.inner-table tbody tr {
+    animation: fadeInRow 0.4s ease forwards;
+    opacity: 0;
+}
+.inner-table tbody tr:nth-child(1) { animation-delay: 0.05s; }
+.inner-table tbody tr:nth-child(2) { animation-delay: 0.1s; }
+.inner-table tbody tr:nth-child(3) { animation-delay: 0.15s; }
+.inner-table tbody tr:nth-child(4) { animation-delay: 0.2s; }
+.inner-table tbody tr:nth-child(5) { animation-delay: 0.25s; }
+@keyframes fadeInRow {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+}

@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <title>LOGISTICS HUB | ДСНС</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div id="maintenance-screen" class="d-none d-flex justify-content-center align-items-center vh-100 bg-light position-fixed top-0 start-0 w-100" style="z-index: 3000;">
+        <div class="text-center p-5 shadow-lg bg-white rounded-5" style="max-width: 500px;">
+            <div class="mb-4">
+                <i class="bi bi-cone-striped text-warning" style="font-size: 5rem;"></i>
+            </div>
+            <h2 class="fw-bold text-dark mb-3">Технічні роботи</h2>
+            <p class="text-muted fs-5 mb-4">Система тимчасово недоступна у зв'язку з оновленням програмного забезпечення.</p>
+            <div class="d-inline-block bg-light px-4 py-2 rounded-pill text-secondary fw-bold border">
+                <i class="bi bi-clock me-2"></i>Спробуйте пізніше
+            </div>
+            <div class="mt-5">
+                <button onclick="location.reload()" class="btn btn-outline-dark rounded-pill px-4">Оновити сторінку</button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div id="loader" class="loader-overlay">
+        <div class="gears-container">
+            <i class="bi bi-gear-fill gear-big"></i>
+            <i class="bi bi-gear-fill gear-small"></i>
+        </div>
+        <div class="fw-bold text-muted">ЗАВАНТАЖЕННЯ...</div>
+    </div>
+
+    <div id="login-screen" class="d-none d-flex justify-content-center align-items-center vh-100">
+      <a href="manual.html" 
+       class="position-absolute top-0 end-0 m-4 btn btn-white border shadow rounded-pill fw-bold text-primary px-3 py-2" 
+       style="z-index: 1050; text-decoration: none; transition: transform 0.2s;">
+        <i class="bi bi-book-half me-2"></i>Інструкція
+      </a>
+      <div class="login-blob blob-1"></div><div class="login-blob blob-2"></div>
+      <div class="login-card text-center position-relative">
+        <div class="mb-4 d-flex justify-content-center">
+            <div class="bg-light rounded-circle p-3 shadow-sm d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                <i class="bi bi-shield-check text-primary" style="font-size: 3rem;"></i>
+            </div>
+        </div>
+        <h3 class="fw-bold mb-1 text-dark">Логістика ДСНС</h3>
+        <p class="text-muted mb-4 small text-uppercase fw-bold" style="letter-spacing: 1px;">Ситуаційний Центр</p>
+        <form onsubmit="handleLogin(event)" class="text-start">
+          <div class="mb-3">
+              <label class="form-label small fw-bold text-secondary ms-2">Логін</label>
+              <div class="input-group shadow-sm">
+                  <span class="input-group-text bg-white border-end-0 ps-3 rounded-start-pill text-primary"><i class="bi bi-person-fill"></i></span>
+                  <input type="text" id="username" class="form-control border-start-0 rounded-end-pill ps-2 py-2 bg-white" placeholder="Введіть логін" required>
+              </div>
+          </div>
+          <div class="mb-4">
+              <label class="form-label small fw-bold text-secondary ms-2">Пароль</label>
+              <div class="input-group shadow-sm">
+                  <span class="input-group-text bg-white border-end-0 ps-3 rounded-start-pill text-primary"><i class="bi bi-key-fill"></i></span>
+                  <input type="password" id="password" class="form-control border-start-0 rounded-end-pill ps-2 py-2 bg-white" placeholder="••••••••" required>
+              </div>
+          </div>
+          
+          <div class="d-flex justify-content-between mb-3 align-items-center">
+              <span role="button" class="text-decoration-none small text-primary fw-bold" onclick="openRegModal()">Реєстрація</span>
+              <span role="button" class="text-decoration-none small text-muted fw-bold" onclick="openForgotModal()">Забули пароль?</span>
+          </div>
+          <button type="submit" class="btn btn-login shadow-lg py-3 mt-2">УВІЙТИ</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="app-screen" class="d-none">
+      
+      <nav class="navbar navbar-light bg-white border-bottom sticky-top shadow-sm px-4" style="height: 65px; z-index: 1020;">
+         <div class="d-flex align-items-center gap-2" role="button" onclick="showMainView()">
+            <i class="bi bi-truck-front-fill text-danger fs-4"></i>
+            <span class="fw-bold fs-5 text-dark">LOGISTICS <span class="text-danger">HUB</span></span>
+         </div>
+         <div class="d-flex align-items-center gap-3">
+            
+            <div id="adminPanel" class="d-none d-flex gap-2">
+                <button class="btn btn-outline-primary border-0 fw-bold" onclick="openUsersModal()" title="Користувачі">
+                    <i class="bi bi-people-fill"></i>
+                </button>
+                
+                <button class="btn btn-outline-secondary border-0 fw-bold" onclick="openLogsModal()" title="Журнал дій">
+                    <i class="bi bi-journal-text"></i>
+                </button>
+                <button class="btn btn-outline-dark border-0 fw-bold" onclick="openUpdateControlModal()" title="Контроль">
+                    <i class="bi bi-stopwatch-fill me-2"></i>Контроль
+                </button>
+                <button class="btn btn-outline-danger border-0 fw-bold" onclick="openDeployHistory()" title="Виїзди">
+                    <i class="bi bi-clock-history"></i>
+                </button>
+                <button class="btn btn-outline-warning border-0 fw-bold text-dark" onclick="openRepairHistory()" title="Ремонти">
+                    <i class="bi bi-clock-history"></i>
+                </button>
+                <button id="btnMaintenance" class="btn btn-outline-secondary border-0 fw-bold" onclick="toggleMaintenance()" title="Тех. роботи">
+                    <i class="bi bi-cone-striped"></i>
+                </button>
+                <label class="btn btn-outline-success border-0 fw-bold mb-0" title="Імпорт з Excel (Для Адміна)" style="cursor: pointer;">
+                    <i class="bi bi-file-earmark-arrow-up"></i>
+                    <input type="file" class="d-none" accept=".xlsx, .xls" onchange="importExcel(this)">
+                </label>
+            </div>
+
+            <button id="btnUserReport" class="btn btn-success fw-bold d-none shadow-sm rounded-pill px-3" onclick="reportUpdate()">
+                <i class="bi bi-check2-circle me-2"></i>Дані оновлено
+            </button>
+
+            
+            
+            <a href="<?= ScriptApp.getService().getUrl() ?>?page=manual" target="_blank" class="btn btn-outline-primary border-0 rounded-circle me-2" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;" title="Інструкція користувача">
+               <i class="bi bi-info-circle-fill fs-5"></i>
+            </a>
+
+            <button class="btn btn-light border px-3 py-2 rounded-pill fw-bold text-truncate" style="max-width: 200px;" id="userUnitDisplay" onclick="openProfileModal()">Підрозділ</button>
+            <button class="btn-circle-update" id="headerRoundBtn" onclick="startTruckUpdate()" title="Оновити дані">
+                <i class="bi bi-arrow-repeat fs-5"></i>
+            </button>
+            <button onclick="location.reload()" class="btn btn-sm btn-outline-danger rounded-circle ms-2" style="width:32px;height:32px;" title="Вихід"><i class="bi bi-power"></i></button>
+         </div>
+      </nav>
+
+      <div id="main-view" class="container-fluid px-4 py-4">
+        <div class="row g-3 mb-4 row-cols-1 row-cols-sm-2 row-cols-lg-5">
+          <div class="col" onclick="filterByStatus('Total')"><div class="card stat-card border-0 p-3 h-100 shadow-sm" id="cardTotal"><div class="d-flex justify-content-between align-items-center"><div><div class="text-muted small fw-bold">ВСЬОГО</div><h2 class="fw-bold mb-0" id="stTotal">0</h2></div><div class="fs-2 text-muted"><i class="bi bi-grid"></i></div></div></div></div>
+          <div class="col" onclick="filterByStatus('Вільн')"><div class="card stat-card border-0 p-3 h-100 shadow-sm" id="cardFree"><div class="d-flex justify-content-between align-items-center"><div><div class="text-muted small fw-bold text-success">ВІЛЬНІ</div><h2 class="fw-bold mb-0 text-success" id="stFree">0</h2></div><div class="fs-2 text-success"><i class="bi bi-check-circle"></i></div></div></div></div>
+          <div class="col" onclick="filterByStatus('Залучен')"><div class="card stat-card border-0 p-3 h-100 shadow-sm" id="cardDeployed"><div class="d-flex justify-content-between align-items-center"><div><div class="text-muted small fw-bold text-danger">ЗАЛУЧЕНІ</div><h2 class="fw-bold mb-0 text-danger" id="stDeployed">0</h2></div><div class="fs-2 text-danger"><i class="bi bi-send"></i></div></div></div></div>
+          <div class="col" onclick="filterByStatus('Зчеплені')"><div class="card stat-card border-0 p-3 h-100 shadow-sm" id="cardPaired"><div class="d-flex justify-content-between align-items-center"><div><div class="text-muted small fw-bold text-primary">ЗЧЕПЛЕНІ</div><h2 class="fw-bold mb-0 text-primary" id="stPaired">0</h2></div><div class="fs-2 text-primary"><i class="bi bi-link-45deg"></i></div></div></div></div>
+          <div class="col" onclick="filterByStatus('Ремонт')"><div class="card stat-card border-0 p-3 h-100 shadow-sm" id="cardRepair"><div class="d-flex justify-content-between align-items-center"><div><div class="text-muted small fw-bold text-warning">РЕМОНТ</div><h2 class="fw-bold mb-0 text-warning" id="stRepair">0</h2></div><div class="fs-2 text-warning"><i class="bi bi-tools"></i></div></div></div></div>
+        </div>
+
+        <div class="row g-3 mb-4 align-items-center">
+            <div class="col-md-7">
+                <div class="d-flex gap-1 overflow-auto pb-2" id="mainTabs">
+                  <button class="filter-btn active text-nowrap" onclick="setFilter('All', this)">Всі</button>
+                  <button class="filter-btn text-nowrap" onclick="setFilter('Сідельні тягач', this)">Тягачі</button>
+                  
+                  <button class="filter-btn text-nowrap" onclick="setFilter('Вантажні автомобілі', this)">Вантажівки</button>
+                  
+                  <button class="filter-btn text-nowrap" onclick="setFilter('Вантажні напівпричепи', this)">Напівпричепи</button>
+                  <button class="filter-btn text-nowrap" onclick="setFilter('Вантажні причепи', this)">Причепи</button>
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <div class="input-group position-relative">
+                    <span class="input-group-text bg-white border-end-0 rounded-start-5 ps-3"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="searchInp" class="form-control border-start-0 rounded-end-5 search-modern" placeholder="Пошук..." onkeyup="renderTable()">
+                </div>
+            </div>
+
+            <div class="col-md-3 d-flex justify-content-end gap-2">
+                <select id="unitFilter" class="form-select fw-bold shadow-sm rounded-pill" style="max-width: 200px;" onchange="filterByUnit(this)"><option value="All">Всі підрозділи</option></select>
+                <button class="btn btn-dark rounded-circle shadow" style="width: 40px; height: 40px;" onclick="showDashboard()" title="Карта"><i class="bi bi-map-fill"></i></button>
+                <button class="btn btn-primary rounded-pill px-3 shadow" onclick="openActiveMissionsModal()">Залучення</button>
+                <button class="btn btn-warning rounded-pill px-3 shadow text-dark" onclick="openRepairModal()">Ремонт</button>
+                <button class="btn btn-danger rounded-pill px-3 shadow" onclick="openDeploymentModal()">Виїзд</button>
+                <button class="btn btn-success rounded-circle shadow" style="width: 40px; height: 40px;" onclick="exportExcel()" title="Експорт в Excel"><i class="bi bi-file-earmark-excel"></i></button>
+                <button class="btn btn-info rounded-circle shadow text-white" style="width: 40px; height: 40px;" onclick="showAnalytics()" title="Дашборд Аналітики"><i class="bi bi-pie-chart-fill"></i></button>
+            </div>
+        </div>
+
+        <div id="units-container" class="pb-5"></div>
+      </div>
+      <div id="analytics-view" class="d-none container-fluid px-4 py-4 fade-in-up" style="padding-top: 20px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0 text-dark"><i class="bi bi-pie-chart-fill text-info me-2"></i>Аналітика та Статистика</h3>
+        <button class="btn btn-outline-dark rounded-pill px-4 fw-bold" onclick="showMainView()"><i class="bi bi-arrow-left me-2"></i>Повернутися</button>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 hover-scale">
+                <h6 class="text-center text-muted fw-bold mb-3 text-uppercase">Технічний стан автопарку</h6>
+                <canvas id="chartCondition"></canvas>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 hover-scale">
+                <h6 class="text-center text-muted fw-bold mb-3 text-uppercase">Залученість (тільки справні)</h6>
+                <canvas id="chartStatus"></canvas>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 hover-scale">
+                <h6 class="text-center text-muted fw-bold mb-3 text-uppercase">Розподіл по підрозділах</h6>
+                <canvas id="chartUnits"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+      <div id="dashboard-view" class="d-none position-absolute top-0 start-0 w-100 h-100 bg-white" style="z-index: 50; padding-top: 65px;">
+         <div id="map"></div>
+         <div class="map-left-ui">
+            <div id="panel-missions" class="mission-sidebar d-none">
+                <div class="sidebar-header">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-cursor-fill text-danger me-2"></i>АКТИВНІ МАРШРУТИ</h6>
+                    <button class="btn-close" onclick="toggleMissionsPanel(false)"></button>
+                </div>
+                <div id="mapActiveMissionsList" class="sidebar-content"></div>
+            </div>
+            <div class="map-left-menu">
+                <button class="menu-capsule cap-red" onclick="toggleMissionsPanel(true)"><div class="capsule-icon"><i class="bi bi-cursor-fill"></i></div><span class="capsule-text">Маршрути</span></button>
+                <button class="menu-capsule cap-green" onclick="toggleAvailabilityMode()"><div class="capsule-icon"><i class="bi bi-geo-alt-fill"></i></div><span class="capsule-text">Наявність</span></button>
+            </div>
+         </div>
+         <div class="map-widget-panel">
+            <div class="widget-header"><div class="widget-title"><div class="live-indicator"></div>ОПЕРАТИВНА ОБСТАНОВКА</div><i class="bi bi-bar-chart-fill text-muted"></i></div>
+            <div class="stats-grid">
+                <div class="stat-box sb-total" id="btnMapTotal" onclick="filterMapByCategory('Total')"><i class="bi bi-grid-fill stat-icon"></i><span class="stat-value" id="mapStatTotal">0</span><span class="stat-label">Всього</span></div>
+                <div class="stat-box sb-busy" id="btnMapBusy" onclick="filterMapByCategory('Busy')"><i class="bi bi-send-fill stat-icon"></i><span class="stat-value" id="mapStatBusy">0</span><span class="stat-label">Залучено</span></div>
+                <div class="stat-box sb-free" id="btnMapFree" onclick="filterMapByCategory('Free')"><i class="bi bi-check-circle-fill stat-icon"></i><span class="stat-value" id="mapStatFree">0</span><span class="stat-label">Вільні</span></div>
+                <div class="stat-box sb-repair" id="btnMapRepair" onclick="filterMapByCategory('Repair')"><i class="bi bi-tools stat-icon"></i><span class="stat-value" id="mapStatRepair">0</span><span class="stat-label">Ремонт</span></div>
+            </div>
+            <button class="btn-print-widget" onclick="openPrintModal()"><i class="bi bi-printer-fill"></i> ЦЕНТР ДРУКУ</button>
+         </div>
+         <button class="btn-close-map" onclick="showMainView()"><i class="bi bi-x-lg"></i></button>
+      </div>
+    </div>
+
+    <div class="modal fade" id="usersModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-xl"> <div class="modal-content border-0 shadow-lg" style="border-radius: 15px; overflow: hidden;">
+            <div class="modal-header border-0 bg-dark text-white py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-people-fill me-2"></i>Керування користувачами</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            
+            <div class="modal-body p-0 d-flex flex-column flex-lg-row">
+                <div class="bg-light p-4 border-end" style="min-width: 320px; max-width: 350px;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold text-muted text-uppercase mb-0">Редактор</h6>
+                        <button type="button" class="btn btn-sm btn-link text-decoration-none text-muted p-0" onclick="resetUserForm(document.querySelector('#userForm button'), 'Зберегти')">Очистити</button>
+                    </div>
+                    
+                    <form id="userForm" onsubmit="saveUser(event)">
+                        <input type="hidden" id="editRowIndex"> 
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold text-muted mb-1">Логін</label>
+                            <input type="text" id="uLogin" class="form-control form-control-sm" required placeholder="user_login">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold text-muted mb-1">Пароль</label>
+                            <input type="text" id="uPass" class="form-control form-control-sm" required placeholder="password">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold text-muted mb-1">Підрозділ</label>
+                            <textarea id="uUnit" class="form-control form-control-sm" rows="2" required placeholder="Назва підрозділу..."></textarea>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold text-muted mb-1">ПІБ (повне ім'я)</label>
+                            <input type="text" id="uFullName" class="form-control form-control-sm" placeholder="Прізвище І.Б.">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-muted mb-1">Телефон</label>
+                            <input type="text" id="uPhone" class="form-control form-control-sm" placeholder="0XX-XXX-XX-XX">
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 fw-bold shadow-sm btn-sm py-2">
+                            <i class="bi bi-check-lg me-1"></i>ЗБЕРЕГТИ
+                        </button>
+                    </form>
+                </div>
+
+                <div class="flex-grow-1 p-0 bg-white" style="max-height: 80vh; overflow-y: auto;">
+                    <div class="sticky-top bg-white border-bottom px-3 py-2 d-flex align-items-center">
+                        <h6 class="fw-bold text-muted text-uppercase mb-0 flex-grow-1">Список користувачів</h6>
+                        <span class="badge bg-light text-dark border" id="userCountBadge">0</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle table-sm" style="font-size: 0.9rem;">
+                            <thead class="bg-light text-muted small text-uppercase">
+                                <tr>
+                                    <th class="ps-3 py-2" style="width: 15%;">Дії</th>
+                                    <th class="py-2" style="width: 25%;">Користувач</th>
+                                    <th class="py-2" style="width: 30%;">Контакти (Тел/Email)</th>
+                                    <th class="py-2" style="width: 20%;">Підрозділ</th>
+                                    <th class="text-end pe-3 py-2" style="width: 10%;">Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <div class="modal fade" id="logsModal" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-white border-bottom">
+                    <h5 class="fw-bold mb-0 text-secondary"><i class="bi bi-journal-text me-2"></i>Журнал подій системи</h5>
+                    <div class="input-group ms-auto" style="max-width: 300px;">
+                        <span class="input-group-text bg-light border-end-0 rounded-start-pill"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" id="searchLogs" class="form-control border-start-0 rounded-end-pill search-sm" placeholder="Пошук по журналу..." onkeyup="filterLogs()">
+                    </div>
+                    <button type="button" class="btn-close ms-2" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <table class="table table-hover table-striped mb-0 align-middle small" style="font-size: 0.85rem;">
+                        <thead class="bg-light sticky-top text-uppercase small text-muted">
+                            <tr>
+                                <th class="ps-4 py-3" style="width: 90px;">Дії</th> <th class="py-3">Логін / ПІБ</th>
+                                <th class="py-3">Контакти</th>
+                                <th class="pe-4 py-3">Підрозділ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="updateControlModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+                <div class="modal-header border-0 bg-dark text-white d-flex flex-column align-items-start py-4 position-relative">
+                    <h5 class="fw-bold mb-1"><i class="bi bi-list-check me-2"></i>Контроль оновлення інформації</h5>
+                    <small class="opacity-75 text-uppercase fw-bold" id="ucDateHeader">Сьогодні: ...</small>
+                    <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal"></button>
+                </div>
+                
+                <div class="modal-body p-4 bg-light">
+                    <div class="row g-3 mb-4">
+                        <div class="col-4">
+                            <div class="card stat-card border-0 shadow-sm h-100" id="filterOntime" onclick="filterUpdateList('ontime')">
+                                <div class="card-body text-center p-2">
+                                    <div class="text-success fs-4 mb-1"><i class="bi bi-check-circle-fill"></i></div>
+                                    <h3 class="fw-bold text-dark mb-0" id="statOntime">0</h3>
+                                    <small class="text-muted fw-bold" style="font-size: 0.7rem;">ВЧАСНО (до 10:00)</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="card stat-card border-0 shadow-sm h-100" id="filterLate" onclick="filterUpdateList('late')">
+                                <div class="card-body text-center p-2">
+                                    <div class="text-warning fs-4 mb-1"><i class="bi bi-exclamation-circle-fill"></i></div>
+                                    <h3 class="fw-bold text-dark mb-0" id="statLate">0</h3>
+                                    <small class="text-muted fw-bold" style="font-size: 0.7rem;">ІЗ ЗАПІЗНЕННЯМ</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="card stat-card border-0 shadow-sm h-100" id="filterMissed" onclick="filterUpdateList('missed')">
+                                <div class="card-body text-center p-2">
+                                    <div class="text-danger fs-4 mb-1"><i class="bi bi-x-circle-fill"></i></div>
+                                    <h3 class="fw-bold text-dark mb-0" id="statMissed">0</h3>
+                                    <small class="text-muted fw-bold" style="font-size: 0.7rem;">НЕ ОНОВЛЕНО</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-0">
+                            <div class="table-responsive" style="max-height: 400px;">
+                                <table class="table table-hover mb-0 align-middle">
+                                    <thead class="bg-white sticky-top text-muted small text-uppercase">
+                                        <tr>
+                                            <th class="ps-4 py-3">Підрозділ</th>
+                                            <th class="py-3">Останнє оновлення</th>
+                                            <th class="pe-4 py-3 text-end">Статус</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="updateControlBody">
+                                        </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="truck-loader-overlay">
+    <div class="order" id="truckButtonAnim">
+        <span class="default" id="truckTextDefault">Обробка...</span>
+        <span class="success" id="truckTextSuccess">Готово!
+            <svg viewbox="0 0 12 10">
+                <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
+            </svg>
+        </span>
+        <div class="box"></div>
+        <div class="truck">
+            <div class="back"></div>
+            <div class="front"><div class="window"></div></div>
+            <div class="light top"></div>
+            <div class="light bottom"></div>
+        </div>
+        <div class="lines"></div>
+    </div>
+</div>
+    <div class="modal fade" id="profileModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow overflow-hidden" style="border-radius: 20px;"><div class="bg-primary position-relative" style="height: 110px; background: linear-gradient(135deg, #0d6efd, #0a58ca);"><button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal"></button></div><div class="text-center position-relative" style="margin-top: -50px;"><div class="bg-white rounded-circle d-inline-flex align-items-center justify-content-center shadow p-1"><div class="bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 100px; height: 100px;"><i class="bi bi-person-badge text-primary" style="font-size: 3rem;"></i></div></div><h5 class="fw-bold mt-2 mb-0">Обліковий запис</h5><span class="badge bg-light text-primary border mt-1" id="profUnitBadge">...</span></div><div class="modal-body p-4"><div class="form-floating mb-3"><input type="text" class="form-control bg-light fw-bold text-muted" id="profLogin" readonly placeholder="Login"><label>Логін (ID)</label></div><div class="form-floating mb-3"><input type="text" class="form-control" id="profName" placeholder="Name"><label><i class="bi bi-person me-1"></i>Відображуване ім'я</label></div><div class="form-floating mb-4"><input type="text" class="form-control" id="profPass" placeholder="Password"><label><i class="bi bi-key me-1"></i>Пароль доступу</label></div><button class="btn btn-primary w-100 py-3 fw-bold rounded-pill shadow-sm transition-hover" onclick="saveUserProfile()"><i class="bi bi-check-circle-fill me-2"></i>ЗБЕРЕГТИ ЗМІНИ</button></div></div></div></div>
+    
+    <div class="modal fade" id="detailModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg"><div class="modal-content border-0 shadow-lg" style="border-radius: 20px;"><div class="modal-header border-0 bg-white pb-0"><div class="d-flex align-items-center gap-3"><div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 48px; height: 48px; font-size: 1.5rem;"><i class="bi bi-truck-front"></i></div><div><h5 class="fw-bold mb-0 text-dark" id="dTitle">...</h5><div class="badge bg-dark text-white border font-monospace mt-1" id="dPlate">...</div></div></div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><div class="control-panel mb-4"><h6 class="fw-bold text-uppercase text-primary mb-3 small"><i class="bi bi-sliders me-2"></i>Оперативний статус</h6><div class="row g-3"><div class="col-md-4"><label class="small fw-bold text-muted mb-1">Технічний стан</label><select id="dCond" class="form-select border-0 shadow-sm fw-bold text-primary bg-white"><option value="Справна">Справна</option><option value="Несправна">Несправна</option><option value="В ремонті">В ремонті</option><option value="Потребує списання">Потребує списання</option></select></div><div class="col-md-4"><label class="small fw-bold text-muted mb-1">Штатний статус</label><select id="dStat" class="form-select border-0 shadow-sm fw-bold text-danger bg-white"><option value="Штат">Штат</option><option value="Позаштат">Позаштат</option><option value="Резерв">Резерв</option></select></div><div class="col-md-4"><label class="small fw-bold text-muted mb-1">Підрозділ</label><input id="dUnit" class="form-control border-0 shadow-sm fw-bold bg-white"></div></div></div><h6 class="fw-bold text-uppercase text-secondary mb-3 small ps-2 border-start border-4 border-warning"><span class="ps-2">Детальна інформація</span></h6><div id="dynamicFields" class="detail-grid"></div><div id="pairingSection" class="control-panel bg-white border-dashed"></div></div><div class="modal-footer border-0 pt-0"><button class="btn btn-light rounded-pill px-4 fw-bold" data-bs-dismiss="modal">Скасувати</button><button class="btn btn-primary rounded-pill px-5 fw-bold shadow-sm" onclick="saveDetails()">Зберегти зміни</button></div></div></div></div>
+    
+    <div class="modal fade" id="activeMissionsModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable"><div class="modal-content border-0 shadow-lg bg-light"><div class="modal-header bg-white border-bottom-0 pb-0"><div><h5 class="fw-bold mb-0 text-uppercase text-danger"><i class="bi bi-speedometer2 me-2"></i>Оперативна обстановка</h5><p class="text-muted small">Список техніки</p></div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-3"><div id="activeMissionsList" class="row g-3"></div></div></div></div></div>
+
+        <div class="modal fade" id="infoDeployModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-danger text-white border-0">
+                    <div>
+                        <h5 class="fw-bold mb-0"><i class="bi bi-cursor-fill me-2"></i>Маршрутний лист</h5>
+                        <small class="opacity-75" id="infoDepPlate">...</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 bg-light">
+                    <div class="bg-white p-3 rounded shadow-sm border mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <small class="text-muted fw-bold">ЗВІДКИ</small>
+                            <small class="text-muted fw-bold">КУДИ</small>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="fw-bold text-dark" id="infoDepFrom">...</div>
+                            <i class="bi bi-arrow-right text-danger mx-2"></i>
+                            <div class="fw-bold text-dark text-end" id="infoDepTo">...</div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between border-bottom py-2">
+                            <span class="text-muted">Вантаж / Мета:</span>
+                            <span class="fw-bold" id="infoDepCargo">...</span>
+                        </div>
+                        <div class="d-flex justify-content-between border-bottom py-2">
+                            <span class="text-muted">Документ:</span>
+                            <span class="fw-bold" id="infoDepDoc">...</span>
+                        </div>
+                        <div class="d-flex justify-content-between border-bottom py-2">
+                            <span class="text-muted">Дата виїзду:</span>
+                            <span class="fw-bold" id="infoDepDate">...</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2">
+                            <span class="text-muted">Дата повернення (план):</span>
+                            <span class="fw-bold text-primary" id="infoDepReturnDate">-</span>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-success fw-bold" id="btnFinishDeploy"><i class="bi bi-flag-fill me-2"></i>ЗАВЕРШИТИ ВИЇЗД</button>
+                        <button class="btn btn-outline-dark fw-bold" id="btnDetailDeploy"><i class="bi bi-truck me-2"></i>Інформація про транспорт</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="regModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header border-0 bg-success text-white">
+                <h5 class="fw-bold mb-0"><i class="bi bi-person-plus-fill me-2"></i>Реєстрація</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form onsubmit="submitRegistration(event)">
+                    
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Оберіть Підрозділ</label>
+                        <select id="regLoginSelect" class="form-select" required onchange="checkRegSelect(this)">
+                            <option value="" selected disabled>Завантаження...</option>
+                        </select>
+                    </div>
+
+                    <div id="newRegBlock" class="mb-3 d-none p-3 bg-light rounded border border-primary">
+                        <label class="form-label small fw-bold text-primary">Введіть назву вашого підрозділу</label>
+                        <input type="text" id="regNewName" class="form-control fw-bold" placeholder="Наприклад: 5 ДПРЗ (м. Київ)">
+                        <div class="form-text small text-muted">Адміністратор перевірить та створить цей підрозділ.</div>
+                    </div>
+
+                    <div class="mb-3" id="regPassBlock">
+                        <label class="form-label small fw-bold text-muted">Встановіть Пароль</label>
+                        <input type="text" id="regPass" class="form-control" placeholder="Придумайте пароль">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">ПІБ (Повне ім'я)</label>
+                        <input type="text" id="regName" class="form-control" required placeholder="Іванов Іван Іванович">
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-muted">Телефон</label>
+                            <input type="text" id="regPhone" class="form-control" required placeholder="0XX-XXX-XX-XX">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-muted">Email</label>
+                            <input type="email" id="regEmail" class="form-control" required placeholder="mail@dsns.gov.ua">
+                        </div>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success fw-bold py-2 shadow-sm">ВІДПРАВИТИ</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="regSuccessModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg text-center p-4">
+            <div class="mb-3">
+                <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                    <i class="bi bi-check-lg" style="font-size: 3rem;"></i>
+                </div>
+            </div>
+            <h4 class="fw-bold text-success mb-2">Реєстрацію завершено!</h4>
+            <p class="text-muted mb-4">Ваш запит успішно додано до системи.</p>
+            
+            <div class="bg-light p-3 rounded border mb-4 text-start">
+                <p class="mb-1 small text-muted text-uppercase fw-bold">Ваші дані для входу:</p>
+                <div class="mb-2">
+                    <span class="text-muted small">Логін:</span>
+                    <span class="fw-bold fs-5 text-dark ms-2" id="successLoginDisplay">...</span>
+                </div>
+                <div>
+                    <span class="text-muted small">Пароль:</span>
+                    <span class="fw-bold fs-5 text-dark ms-2 font-monospace" id="successPassDisplay">...</span>
+                </div>
+            </div>
+            
+            <div class="alert alert-warning d-flex align-items-start small text-start">
+                <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                <div>
+                    <strong>Важливо!</strong> Ви зможете увійти в систему тільки після того, як адміністратор активує ваш обліковий запис (поставить галочку).
+                </div>
+            </div>
+
+            <button class="btn btn-dark w-100 fw-bold py-2" data-bs-dismiss="modal">ЗРОЗУМІЛО</button>
+        </div>
+    </div>
+</div>
+
+
+    <div class="modal fade" id="infoRepairModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg"><div class="modal-header bg-warning border-0"><div><h5 class="fw-bold mb-0 text-dark"><i class="bi bi-wrench-adjustable me-2"></i>Картка ремонту</h5><small class="text-dark opacity-75" id="infoRepPlate">...</small></div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4 bg-light"><div class="bg-white p-3 rounded shadow-sm border mb-3 border-start border-4 border-warning"><label class="small text-muted fw-bold">ПРИЧИНА НЕСПРАВНОСТІ</label><div class="fs-6 mt-1" id="infoRepReason">...</div></div><div class="row g-2 mb-4"><div class="col-6"><div class="bg-white p-2 rounded border"><small class="text-muted d-block">Початок</small><span class="fw-bold" id="infoRepStart">...</span></div></div><div class="col-6"><div class="bg-white p-2 rounded border"><small class="text-muted d-block">План. кінець</small><span class="fw-bold" id="infoRepEnd">...</span></div></div></div><div class="d-grid gap-2"><button class="btn btn-success fw-bold" id="btnFinishRepair"><i class="bi bi-check-lg me-2"></i>ЗАВЕРШИТИ РЕМОНТ</button><button class="btn btn-outline-dark fw-bold" id="btnDetailRepair"><i class="bi bi-truck me-2"></i>Інформація про транспорт</button></div></div></div></div></div>
+
+    <div class="modal fade" id="deployModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-danger text-white">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-white text-danger rounded-circle p-2 me-3"><i class="bi bi-send-fill fs-5"></i></div>
+                        <div>
+                            <h5 class="fw-bold mb-0">Новий виїзд</h5>
+                            <small class="opacity-75">Створення маршрутного листа</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 bg-light">
+                    <h6 class="text-uppercase fw-bold text-muted small mb-3">1. Транспортний засіб</h6>
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body">
+                            <div class="row g-2">
+                                <div class="col-md-4 position-relative">
+                                    <label class="form-label small fw-bold">Тягач <span class="text-muted fw-normal">(або)</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white"><i class="bi bi-truck"></i></span>
+                                        <input id="depTractor" class="form-control form-control-sm fw-bold" placeholder="Номер тягача..." oninput="searchTractor(this)">
+                                    </div>
+                                    <div id="depTractorList" class="autocomplete-list shadow" style="display:none"></div>
+                                </div>
+                                <div class="col-md-4 position-relative">
+                                    <label class="form-label small fw-bold text-primary">Вантажівка <span class="text-muted fw-normal">(або)</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white text-primary"><i class="bi bi-truck-front-fill"></i></span>
+                                        <input id="depTruck" class="form-control form-control-sm fw-bold" placeholder="Номер вантажівки..." oninput="searchTruck(this)">
+                                    </div>
+                                    <div id="depTruckList" class="autocomplete-list shadow" style="display:none"></div>
+                                </div>
+                                <div class="col-md-4 position-relative">
+                                    <label class="form-label small fw-bold">Причіп</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white"><i class="bi bi-box-seam"></i></span>
+                                        <input id="depTrailer" class="form-control form-control-sm" placeholder="Номер причепа..." oninput="searchTrailer(this)">
+                                    </div>
+                                    <div id="depTrailerList" class="autocomplete-list shadow" style="display:none"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="text-uppercase fw-bold text-muted small mb-3">2. Маршрут та Завдання</h6>
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6 position-relative">
+                                    <label class="form-label small fw-bold">Звідки</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white text-success"><i class="bi bi-geo-alt-fill"></i></span>
+                                        <input id="depFrom" class="form-control" placeholder="Пункт відправлення..." oninput="searchCity(this)">
+                                    </div>
+                                    <div class="autocomplete-list" style="display:none"></div>
+                                </div>
+                                <div class="col-md-6 position-relative">
+                                    <label class="form-label small fw-bold">Куди</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white text-danger"><i class="bi bi-flag-fill"></i></span>
+                                        <input id="depTo" class="form-control" placeholder="Пункт призначення..." oninput="searchCity(this)">
+                                    </div>
+                                    <div class="autocomplete-list" style="display:none"></div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-bold">Вантаж / Мета</label>
+                                    <input id="depCargo" class="form-control" placeholder="Опис вантажу або мета виїзду">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4"><label class="form-label small fw-bold">Документ (Наказ)</label><input id="depDoc" class="form-control" placeholder="№ Наказу"></div>
+                        <div class="col-md-4"><label class="form-label small fw-bold">Дата виїзду</label><input type="date" id="depDate" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label small fw-bold text-muted">Дата повернення</label><input type="date" id="depReturnDate" class="form-control border-dashed"></div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 bg-white">
+                    <button class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Скасувати</button>
+                    <button class="btn btn-danger rounded-pill px-5 fw-bold shadow-sm" onclick="submitDeployment()">СТВОРИТИ ВИЇЗД</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="repairModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-warning border-0">
+                    <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-wrench-adjustable me-2"></i>Постановка на ремонт</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3 position-relative">
+                        <label class="small fw-bold text-muted mb-1">Техніка</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+                            <input id="repVehicle" class="form-control border-start-0" placeholder="Введіть номер або марку..." oninput="searchRepairVehicle(this)">
+                        </div>
+                        <div id="repVehicleList" class="autocomplete-list shadow" style="display:none; width:100%;"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="small fw-bold text-muted mb-1">Причина несправності</label>
+                        <textarea id="repReason" class="form-control bg-light" rows="4" placeholder="Опишіть деталі поломки..."></textarea>
+                    </div>
+                    <div class="row g-2 mb-4">
+                        <div class="col-6">
+                            <label class="small fw-bold text-muted mb-1">Дата поломки</label>
+                            <input type="date" id="repDate" class="form-control">
+                        </div>
+                        <div class="col-6">
+                            <label class="small fw-bold text-muted mb-1">Орієнтир. завершення</label>
+                            <input type="date" id="repEst" class="form-control">
+                        </div>
+                    </div>
+                    <button class="btn btn-warning w-100 fw-bold shadow-sm py-2" onclick="submitRepair()">ПІДТВЕРДИТИ РЕМОНТ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="deployHistoryModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable"> <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-white">
+                <div class="d-flex align-items-center gap-3 w-100">
+                    <h5 class="fw-bold mb-0 text-danger"><i class="bi bi-clock-history me-2"></i>Архів виїздів</h5>
+                    
+                    <div class="input-group ms-auto" style="max-width: 300px;">
+                        <span class="input-group-text bg-light border-end-0 rounded-start-pill"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" id="searchDeployHist" class="form-control border-start-0 rounded-end-pill search-sm" placeholder="Пошук (номер, маршрут...)" onkeyup="filterHistory('deploy')">
+                    </div>
+
+                    <button class="btn btn-dark btn-sm rounded-pill px-3 fw-bold" onclick="printHistoryTable('deploy')">
+                        <i class="bi bi-printer-fill me-1"></i> Друк
+                    </button>
+                    
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            
+            <div class="modal-body pb-0">
+                <div class="row g-2 mb-3">
+                    <div class="col-md-3"><div class="mini-stat-card"><div class="mini-stat-value" id="stDepTotal">0</div><div class="mini-stat-label">Всього виїздів</div></div></div>
+                    <div class="col-md-3"><div class="mini-stat-card"><div class="mini-stat-value text-primary" id="stDepUnique">0</div><div class="mini-stat-label">Залучено машин</div></div></div>
+                    <div class="col-md-6"><div class="mini-stat-card text-start d-flex align-items-center"><i class="bi bi-info-circle fs-4 text-muted me-3"></i><small class="text-muted lh-1">Відображаються останні записи. Використовуйте пошук для фільтрації.</small></div></div>
+                </div>
+            </div>
+
+            <div class="modal-body p-0">
+                <table class="table table-hover mb-0 align-middle small" id="tableDeployPrint">
+                    <thead class="bg-light text-muted fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                        <tr>
+                            <th class="ps-4 py-3" style="width: 15%;">Дата</th>
+                            <th class="py-3" style="width: 25%;">Тягач / Підрозділ</th>
+                            <th class="py-3" style="width: 30%;">Маршрут</th>
+                            <th class="py-3" style="width: 20%;">Вантаж / Документ</th>
+                            <th class="text-end pe-4 py-3" style="width: 10%;">Дії</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deployHistoryBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deployHistoryModal" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-white">
+                    <div class="d-flex align-items-center gap-3 w-100">
+                        <h5 class="fw-bold mb-0 text-danger"><i class="bi bi-clock-history me-2"></i>Архів виїздів</h5>
+                        <div class="input-group ms-auto" style="max-width: 300px;">
+                            <span class="input-group-text bg-light border-end-0 rounded-start-pill"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" id="searchDeployHist" class="form-control border-start-0 rounded-end-pill search-sm" placeholder="Пошук..." onkeyup="filterHistory('deploy')">
+                        </div>
+                        <button class="btn btn-dark btn-sm rounded-pill px-3 fw-bold" onclick="printHistoryTable('deploy')"><i class="bi bi-printer-fill me-1"></i> Друк</button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                </div>
+                <div class="modal-body pb-0">
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-3"><div class="mini-stat-card"><div class="mini-stat-value" id="stDepTotal">0</div><div class="mini-stat-label">Всього виїздів</div></div></div>
+                        <div class="col-md-3"><div class="mini-stat-card"><div class="mini-stat-value text-primary" id="stDepUnique">0</div><div class="mini-stat-label">Залучено машин</div></div></div>
+                        <div class="col-md-6"><div class="mini-stat-card text-start d-flex align-items-center"><i class="bi bi-info-circle fs-4 text-muted me-3"></i><small class="text-muted lh-1">Відображаються останні записи. Використовуйте пошук для фільтрації.</small></div></div>
+                    </div>
+                </div>
+                <div class="modal-body p-0">
+                    <table class="table table-hover mb-0 align-middle small" id="tableDeployPrint">
+                        <thead class="bg-light text-muted fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                            <tr><th class="ps-4 py-3">Дата</th><th>Тягач / Підрозділ</th><th>Маршрут</th><th>Вантаж / Документ</th><th class="text-end pe-4">Дії</th></tr>
+                        </thead>
+                        <tbody id="deployHistoryBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="repairHistoryModal" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-white">
+                    <div class="d-flex align-items-center gap-3 w-100">
+                        <h5 class="fw-bold mb-0 text-warning text-dark"><i class="bi bi-wrench-adjustable me-2"></i>Архів ремонтів</h5>
+                        <div class="input-group ms-auto" style="max-width: 300px;">
+                            <span class="input-group-text bg-light border-end-0 rounded-start-pill"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" id="searchRepHist" class="form-control border-start-0 rounded-end-pill search-sm" placeholder="Пошук..." onkeyup="filterHistory('repair')">
+                        </div>
+                        <button class="btn btn-dark btn-sm rounded-pill px-3 fw-bold" onclick="printHistoryTable('repair')"><i class="bi bi-printer-fill me-1"></i> Друк</button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                </div>
+                <div class="modal-body pb-0">
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-3"><div class="mini-stat-card"><div class="mini-stat-value" id="stRepTotal">0</div><div class="mini-stat-label">Всього ремонтів</div></div></div>
+                        <div class="col-md-3"><div class="mini-stat-card"><div class="mini-stat-value text-warning" id="stRepUnique">0</div><div class="mini-stat-label">Машин ремонтувалось</div></div></div>
+                        <div class="col-md-6"><div class="mini-stat-card text-start d-flex align-items-center"><i class="bi bi-info-circle fs-4 text-muted me-3"></i><small class="text-muted lh-1">Історія завершених ремонтів.</small></div></div>
+                    </div>
+                </div>
+                <div class="modal-body p-0">
+                    <table class="table table-hover mb-0 align-middle small" id="tableRepairPrint">
+                        <thead class="bg-light text-muted fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                            <tr><th class="ps-4 py-3">Період</th><th>Техніка</th><th>Причина несправності</th><th class="text-end pe-4">Дії</th></tr>
+                        </thead>
+                        <tbody id="repairHistoryBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="modal fade" id="finishDeployModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow"><div class="modal-header border-0 bg-primary text-white"><h5 class="fw-bold mb-0">Повернення в підрозділ</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><p>Підтвердіть повернення техніки з виїзду.</p><input type="hidden" id="finDepId"><label class="small fw-bold text-muted mb-1">Дата повернення</label><input type="date" id="finDepDate" class="form-control mb-3"><button class="btn btn-primary w-100 fw-bold" onclick="submitFinishDeploy()">ПІДТВЕРДИТИ</button></div></div></div></div>
+    <div class="modal fade" id="finishRepairModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow"><div class="modal-header border-0 bg-success text-white"><h5 class="fw-bold mb-0">Завершення ремонту</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><p>Техніка справна і готова до експлуатації?</p><input type="hidden" id="finRepId"><button class="btn btn-success w-100 fw-bold" onclick="submitFinishRepair()">ПІДТВЕРДИТИ</button></div></div></div></div>
+
+    <div class="modal fade" id="printModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg"><div class="modal-header border-0 bg-light"><h6 class="fw-bold mb-0 text-uppercase">Налаштування друку</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><ul class="nav nav-tabs nav-fill mb-3"><li class="nav-item"><button class="nav-link active fw-bold" data-bs-toggle="tab" data-bs-target="#tab-list">📄 Список</button></li><li class="nav-item"><button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#tab-map">🗺️ Карта</button></li></ul><div class="tab-content"><div class="tab-pane fade show active" id="tab-list"><div class="list-group mb-3 border" id="printMissionList" style="max-height: 200px; overflow: auto;"></div><div class="d-grid"><button class="btn btn-dark" onclick="printDocument('list')">Сформувати звіт</button></div></div><div class="tab-pane fade" id="tab-map"><p class="text-muted small">Підготувати карту до друку (А4 Альбомна)</p><select id="printMapFocus" class="form-select mb-3"><option value="ukraine">Вся Україна</option><option value="current">Поточний вигляд</option></select><div class="d-grid"><button class="btn btn-primary" onclick="printDocument('map')">Друкувати карту</button></div></div></div></div></div></div></div>
+    
+    <div class="modal fade" id="forgotPassModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header border-0 bg-primary text-white">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-shield-lock-fill me-2"></i>Відновлення доступу</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted small mb-3">Заповніть форму, і адміністратор отримає заявку на скидання паролю.</p>
+                    
+                    <form onsubmit="sendRecoveryRequest(event)">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Ваш Логін або ПІБ</label>
+                            <input type="text" id="recLogin" class="form-control" required placeholder="Наприклад: user_ivanov">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Контактний телефон</label>
+                            <input type="text" id="recPhone" class="form-control" required placeholder="0XX-XXX-XX-XX">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-muted">Додаткова інформація (Підрозділ)</label>
+                            <textarea id="recMsg" class="form-control" rows="2" placeholder="Наприклад: ДПРЧ-1, забув пароль"></textarea>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary fw-bold shadow-sm py-2">
+                                <i class="bi bi-send-fill me-2"></i>ВІДПРАВИТИ ЗАЯВКУ
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="print-area" class="d-none d-print-block"></div>
+<div class="modal fade" id="customAlertModal" tabindex="-1" style="z-index: 99999;">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg text-center p-4" style="border-radius: 25px;">
+                <div class="mb-3 mt-2" id="alertIconContainer"></div>
+                
+                <h4 class="fw-bold mb-2 text-dark" id="alertTitle">Заголовок</h4>
+                <p class="text-muted fs-6 mb-4" id="alertMessage" style="line-height: 1.5;">Текст</p>
+                
+                <button class="btn btn-dark w-100 fw-bold py-3 rounded-pill shadow-sm" data-bs-dismiss="modal">
+                    ЗРОЗУМІЛО
+                </button>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="script.js"></script>
+</body>
+ 

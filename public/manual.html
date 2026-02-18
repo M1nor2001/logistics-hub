@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Довідник користувача | Logistics HUB</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <style>
+        /* === ОСНОВНІ СТИЛІ (ЕКРАН) === */
+        :root {
+            --primary: #0d6efd;
+            --secondary: #6c757d;
+            --success: #198754;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --dark: #212529;
+            --glass: rgba(255, 255, 255, 0.95);
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            background-attachment: fixed;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+
+        /* HEADER */
+        .manual-header {
+            background: var(--dark);
+            color: white;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        /* SIDEBAR */
+        .sidebar-sticky {
+            position: sticky;
+            top: 90px;
+            max-height: calc(100vh - 100px);
+            overflow-y: auto;
+            background: var(--glass);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        .nav-link {
+            color: #495057;
+            border-radius: 8px;
+            margin-bottom: 4px;
+            padding: 10px 15px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .nav-link:hover { background-color: #e9ecef; color: var(--primary); transform: translateX(5px); }
+        .nav-link.active { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(13, 110, 253, 0.3); }
+
+        /* CONTENT */
+        .content-section {
+            background: var(--glass);
+            border-radius: 20px;
+            padding: 50px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        .section-title {
+            font-weight: 800; color: var(--dark); margin-bottom: 30px; padding-bottom: 15px; border-bottom: 2px solid #e9ecef;
+            display: flex; align-items: center; gap: 15px; font-size: 1.8rem;
+        }
+        .icon-square {
+            width: 55px; height: 55px; display: flex; align-items: center; justify-content: center;
+            border-radius: 15px; font-size: 1.8rem; color: white; box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+
+        /* IMAGES (ZOOMABLE) */
+        .img-card {
+            background: white; padding: 15px; border-radius: 12px; border: 1px solid #dee2e6;
+            margin: 30px 0; text-align: center; transition: all 0.3s; cursor: zoom-in; position: relative;
+        }
+        .img-card:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(0,0,0,0.15); border-color: var(--primary); }
+        .img-card:hover::after {
+            content: "\F500"; font-family: "bootstrap-icons";
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 4rem; color: rgba(255,255,255,0.9); text-shadow: 0 0 20px rgba(0,0,0,0.5); pointer-events: none;
+        }
+        .img-card img { max-width: 100%; height: auto; max-height: 500px; border-radius: 8px; }
+        .img-caption { display: block; margin-top: 15px; font-weight: 700; color: #6c757d; font-size: 0.9rem; letter-spacing: 0.5px; text-transform: uppercase; }
+
+        /* FULLSCREEN OVERLAY */
+        #lightbox {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.95); z-index: 9999;
+            display: none; justify-content: center; align-items: center; flex-direction: column;
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        #lightbox.show { opacity: 1; }
+        #lightbox img { max-width: 95vw; max-height: 90vh; border-radius: 5px; box-shadow: 0 0 50px rgba(0,0,0,0.5); object-fit: contain; }
+        .lightbox-close { position: absolute; top: 20px; right: 30px; color: white; font-size: 4rem; cursor: pointer; transition: 0.2s; }
+        .lightbox-close:hover { color: var(--danger); transform: scale(1.1); }
+
+        /* ADMIN LOCK */
+        .admin-lock-screen {
+            text-align: center; padding: 80px 20px; border: 3px dashed #dee2e6; border-radius: 20px; background: #f8f9fa; cursor: pointer; transition: 0.3s;
+        }
+        .admin-lock-screen:hover { background: #e9ecef; border-color: var(--dark); }
+        .lock-icon { font-size: 5rem; color: var(--secondary); margin-bottom: 20px; display: block; }
+
+        /* LISTS & ALERTS */
+        .steps-list { list-style: none; padding: 0; counter-reset: step; }
+        .steps-list li { position: relative; padding-left: 60px; margin-bottom: 25px; }
+        .steps-list li::before {
+            content: counter(step); counter-increment: step; position: absolute; left: 0; top: 0;
+            width: 40px; height: 40px; background: white; border: 3px solid var(--primary); color: var(--primary);
+            border-radius: 50%; text-align: center; line-height: 35px; font-weight: 800; font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .info-box { background: #e7f1ff; border-left: 6px solid var(--primary); padding: 20px; border-radius: 10px; font-size: 1rem; margin: 25px 0; }
+        .warning-box { background: #fff3cd; border-left: 6px solid var(--warning); padding: 20px; border-radius: 10px; font-size: 1rem; color: #664d03; margin: 25px 0; }
+        .alert-danger-box { background: #f8d7da; border-left: 6px solid #dc3545; padding: 20px; border-radius: 10px; color: #842029; margin: 25px 0; }
+
+        /* BUTTON VISUALS */
+        .ui-btn { padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 0.9em; box-shadow: 0 2px 5px rgba(0,0,0,0.2); color: white; display: inline-block;}
+        .btn-red { background: #dc3545; } .btn-yellow { background: #ffc107; color: black; } .btn-green { background: #198754; } .btn-dark { background: #212529; }
+
+        /* === ТИТУЛЬНА СТОРІНКА (ТІЛЬКИ ДЛЯ ДРУКУ) === */
+        #print-cover-page { display: none; }
+
+        /* === СТИЛІ ДЛЯ ДРУКУ (PRINT) === */
+        @media print {
+            /* 1. Налаштування сторінки (Поля) */
+            @page {
+                size: A4;
+                margin: 2.5cm; /* Збільшені поля, щоб не розтягувало */
+            }
+
+            /* 2. Показуємо титульну сторінку */
+            #print-cover-page {
+                display: flex !important;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                height: 90vh; /* Майже вся висота */
+                text-align: center;
+                page-break-after: always; /* Розрив після титулки */
+            }
+
+            /* 3. Ховаємо зайве */
+            .manual-header, .sidebar-sticky, .lightbox-close, #lightbox, .admin-lock-screen, #searchInput, .btn, .d-none-print {
+                display: none !important;
+            }
+
+            /* 4. Скидаємо фон та кольори */
+            body {
+                background: white !important;
+                color: black !important;
+                font-size: 11pt; /* Оптимальний шрифт */
+            }
+
+            /* 5. Контейнер */
+            .container, .row, .col-lg-9 {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                flex: 0 0 100%;
+            }
+            .col-lg-3 { display: none !important; }
+
+            /* 6. ЗАБОРОНА РОЗРІЗАННЯ БЛОКІВ */
+            .content-section {
+                box-shadow: none !important;
+                border: none !important;
+                border-bottom: 2px solid #eee !important;
+                margin-bottom: 30px !important;
+                padding: 0 !important;
+                padding-bottom: 20px !important;
+                background: white !important;
+                page-break-inside: avoid; /* Не розривати розділи */
+            }
+
+            /* Забороняємо розривати ці елементи */
+            .img-card, 
+            .warning-box, 
+            .info-box, 
+            .alert-danger-box, 
+            .steps-list li,
+            h2, h3, h4, h5 {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+
+            /* Картинки */
+            .img-card {
+                border: 1px solid #ddd !important;
+                margin: 20px 0 !important;
+            }
+            .img-card::after { display: none !important; }
+
+            a { text-decoration: none !important; color: black !important; }
+        }
+
+        /* === МОБІЛЬНА АДАПТАЦІЯ (PHONE STYLES) === */
+        @media (max-width: 991px) {
+            .content-section { padding: 25px 20px !important; }
+            .section-title { font-size: 1.5rem; }
+            .manual-header .bg-white, .manual-header h5, .manual-header .btn { display: none !important; }
+            .manual-header .container { gap: 10px; }
+            #searchInput { width: 100% !important; }
+            
+            .sidebar-sticky { position: fixed; top: 0; left: -100%; width: 280px; height: 100vh; background: white; z-index: 2000; transition: 0.3s; padding: 0 !important; box-shadow: 10px 0 30px rgba(0,0,0,0.2); }
+            .sidebar-sticky.active { left: 0; }
+            .col-lg-3 { display: block !important; position: absolute; }
+            
+            #mobile-menu-btn { display: flex !important; }
+            #mobile-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1999; display: none; }
+            #mobile-overlay.active { display: block; }
+        }
+
+    </style>
+</head>
+<body data-bs-spy="scroll" data-bs-target="#manual-nav" data-bs-offset="120">
+
+    <div id="print-cover-page">
+        <div style="margin-bottom: 60px;">
+            <i class="bi bi-shield-check" style="font-size: 100px; color: #212529;"></i>
+        </div>
+        
+        <h1 style="font-size: 42pt; font-weight: 800; margin-bottom: 20px; line-height: 1.2;">Логістичні перевезення</h1>
+        <h2 style="font-size: 24pt; color: #555; font-weight: 300; margin-bottom: 80px;">Офіційний довідник користувача</h2>
+        
+        <div style="margin-top: auto; padding-bottom: 50px; border-top: 2px solid #000; padding-top: 20px; width: 80%;">
+            <p style="font-size: 16pt; font-weight: bold; margin-bottom: 5px;">Департамент ресурсного забезпечення</p>
+            <p style="font-size: 14pt;">2026</p>
+        </div>
+    </div>
+
+    <div id="mobile-overlay" onclick="toggleMenu()"></div>
+
+    <header class="manual-header">
+        <div class="container d-flex justify-content-between align-items-center">
+            
+            <button id="mobile-menu-btn" class="btn btn-dark d-none align-items-center justify-content-center me-2" style="width: 45px; height: 45px; border-radius: 12px;" onclick="toggleMenu()">
+                <i class="bi bi-list fs-3"></i>
+            </button>
+
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-white text-dark rounded-circle p-1 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                    <i class="bi bi-book-half fs-4 text-primary"></i>
+                </div>
+                <h5 class="mb-0 fw-bold d-none d-md-block">Логістичні перевезення<span class="fw-normal opacity-75">| Офіційний довідник</span></h5>
+            </div>
+            
+            <div class="d-flex gap-2">
+                <input type="text" id="searchInput" class="form-control rounded-pill border-0 bg-light shadow-sm" placeholder="🔍 Пошук по інструкції..." style="width: 250px;">
+                
+                <button onclick="window.print()" class="btn btn-outline-light btn-sm rounded-pill px-3 fw-bold" title="Роздрукувати (А4)">
+                    <i class="bi bi-printer-fill me-1"></i> Друк
+                </button>
+                
+                <button onclick="window.close()" class="btn btn-outline-light btn-sm rounded-pill px-3 fw-bold">Закрити</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container py-5">
+        <div class="row g-5">
+            
+            <div class="col-lg-3 d-none d-lg-block" id="sidebar">
+                <nav id="manual-nav" class="sidebar-sticky">
+                    <h6 class="fw-bold text-uppercase text-muted small mb-3 px-2">Розділи</h6>
+                    <ul class="nav flex-column">
+                        <li class="nav-item"><a class="nav-link active" href="#intro"><i class="bi bi-info-circle"></i> 1. Вступ</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#login"><i class="bi bi-box-arrow-in-right"></i> 2. Вхід</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#registration"><i class="bi bi-person-plus"></i> 3. Реєстрація</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#dashboard"><i class="bi bi-grid"></i> 4. Панель</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#update"><i class="bi bi-arrow-repeat"></i> 5. Оновлення</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#deploy"><i class="bi bi-send"></i> 6. Виїзд</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#repair"><i class="bi bi-tools"></i> 7. Ремонт</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#details"><i class="bi bi-sliders"></i> 8. Деталі</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#finish"><i class="bi bi-flag"></i> 9. Завершення</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#map"><i class="bi bi-map"></i> 10. Карта</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#maint"><i class="bi bi-cone-striped"></i> 11. Тех. роботи</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#admin"><i class="bi bi-shield-lock"></i> 12. Адмін</a></li>
+                    </ul>
+                </nav>
+            </div>
+
+            <div class="col-lg-9">
+
+                <section id="intro" class="content-section">
+                    <div class="section-title">
+                        <div class="icon-square bg-primary"><i class="bi bi-info-lg"></i></div>
+                        <h2>1. Вступ</h2>
+                    </div>
+                    <p class="lead">Вітаємо в системі <strong>Logistics HUB</strong>. Це ваш основний інструмент для керування транспортними засобами.</p>
+                    <p>Система замінює старі паперові журнали та телефонні доповіді. Тепер вся інформація про те, де знаходиться Транспортні засоби (ТЗ), в якому вона стані та що перевозить, доступна в реальному часі для Вас та керівництва.</p>
+                    <div class="info-box">
+                        <strong><i class="bi bi-lightbulb-fill me-2"></i>Ваше головне завдання:</strong><br>
+                        Підтримувати актуальний статус ТЗ. Машина виїхала з ППД — натисніть "Виїзд". Повернулася до ППД — "Завершити". Вийшла з ладу — "Ремонт".
+                    </div>
+                </section>
+
+                <section id="login" class="content-section">
+                    <div class="section-title">
+                        <div class="icon-square bg-success"><i class="bi bi-person-check-fill"></i></div>
+                        <h2>2. Вхід до системи</h2>
+                    </div>
+                    <p>Для початку роботи вам потрібно авторизуватися. У кожної уповноваженої особи підрозділу є свій унікальний логін та пароль.</p>
+                    <ul class="steps-list">
+                        <li>Відкрийте посилання на додаток у браузері (рекомендовано <strong>Google Chrome</strong>).</li>
+                        <li>Введіть <strong>Логін</strong> (наприклад <code>dprch_1</code>).</li>
+                        <li>Введіть <strong>Пароль</strong>.(наприклад Dnipno2025#)</li>
+                        <li>Натисніть кнопку <span class="ui-btn btn-green">УВІЙТИ</span>.</li>
+                    </ul>
+                    <div class="img-card" onclick="openZoom(this)">
+                        <img src="https://drive.google.com/thumbnail?id=16rzuXS6e2z-qxQn3gCbDPWS9PaU7PaQ7&sz=w1200" alt="Вхід">
+                        <span class="img-caption">Рис. 1. Екран авторизації</span>
+                    </div>
+                    <div class="warning-box">
+                        <strong><i class="bi bi-question-circle-fill me-2"></i>Забули пароль?</strong><br>
+                        Не проблема. Натисніть посилання "Забули пароль?" під кнопкою входу. Вкажіть свій телефон і номер частини. Адміністратор отримає повідомлення і зв'яжеться з вами.
+                    </div>
+                </section>
+
+                <section id="registration" class="content-section">
+                    <div class="section-title">
+                        <div class="icon-square bg-primary"><i class="bi bi-person-plus-fill"></i></div>
+                        <h2>3. Реєстрація нового користувача</h2>
+                    </div>
+                    <p>Якщо у вас ще немає облікового запису, ви можете подати заявку на реєстрацію прямо з екрану входу.</p>
+                    
+                    <ul class="steps-list">
+                        <li>На екрані входу натисніть посилання <strong>"Реєстрація"</strong>.</li>
+                        <li>У вікні, що з'явиться, оберіть зі списку ваш підрозділ (Логін).</li>
+                        <li>Заповніть форму: придумайте пароль, вкажіть своє ПІБ, телефон та Email.</li>
+                        <li>Натисніть "ВІДПРАВИТИ".</li>
+                    </ul>
+
+                    <div class="img-card" onclick="openZoom(this)">
+                        <img src="https://drive.google.com/thumbnail?id=1C9aaGThbA21llR3COBpVxktS146DfxdK&sz=w1200" alt="Реєстрація">
+                        <span class="img-caption">Рис. 2. Вікно реєстрації</span>
+                    </div>
+
+                    <h4 class="mt-4 text-primary">Якщо підрозділу немає в списку</h4>
+                    <p>Якщо ви не знайшли свій підрозділ у випадаючому списку, оберіть пункт <strong>"+ Подати запит на додавання"</strong>.</p>
+                    <p>Впишіть назву вашого підрозділу вручну. В такому випадку система надішле запит адміністратору на створення нового підрозділу.</p>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="img-card" onclick="openZoom(this)">
+                                <img src="https://drive.google.com/thumbnail?id=1XvKg53vSvswPkWTH2rS1mRy9VCJLqcRP&sz=w1200" alt="Запит">
+                                <span class="img-caption">Крок 1. Вибір "Подати запит"</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="img-card" onclick="openZoom(this)">
+                                <img src="https://drive.google.com/thumbnail?id=18D9mH2SOnTnNQbapXYvDZh3SWlfHL-c_&sz=w1200" alt="Заповнення">
+                                <span class="img-caption">Крок 2. Введення назви підрозділу</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert-danger-box">
+                        <strong><i class="bi bi-exclamation-triangle-fill me-2"></i>ВАЖЛИВО!</strong><br>
+                        Після успішної реєстрації ви побачите підтвердження. Але <strong>вхід до системи буде заблоковано</strong> до моменту перевірки адміністратором. 
+                        Якщо ви подавали запит на створення нового підрозділу, адміністратор повідомить вас про створення облікового запису окремо.
+                    </div>
+                    
+                    <div class="img-card" onclick="openZoom(this)">
+                        <img src="https://drive.google.com/thumbnail?id=15JQWsOZT4Hzmopkx7zFxVaco1RESG0KH&sz=w1200" alt="Успіх">
+                        <span class="img-caption">Рис. 3. Підтвердження реєстрації</span>
+                    </div>
+                </section>
+
+                <section id="dashboard" class="content-section">
+                    <div class="section-title">
+                        <div class="icon-square bg-dark"><i class="bi bi-grid-1x2-fill"></i></div>
+                        <h2>4. Головна панель</h2>
+                    </div>
+                    <p>Після входу ви потрапляєте на головний екран. Це "жива" таблиця всієї техніки. Вона автоматично оновлюється.</p>
+                    
+                    <div class="img-card" onclick="openZoom(this)">
+                        <img src="https://drive.google.com/thumbnail?id=1nwi4nLV9Bs1Qc2Op3Q79PCwIBn5aE_Kq&sz=w1200" alt="Панель">
+                        <span class="img-caption">Рис. 4. Головна таблиця техніки</span>
+                    </div>
+
+                    <h4 class="mt-4 text-primary">Як користуватися таблицею?</h4>
+                    <ul>
+                        <li><strong>Плитки зверху:</strong> Це швидкі фільтри. Натисніть на плитку <span class="ui-btn btn-red">ЗАЛУЧЕНІ</span>, щоб побачити тільки ті машини, які зараз на завданні. Натисніть "Всього", щоб скинути фільтр.</li>
+                        <li><strong>Вкладки категорій:</strong> Якщо вам потрібні тільки вантажівки або тільки причепи — перемикайте їх кнопками над пошуком.</li>
+                        <li><strong>Пошук:</strong> Введіть номер відомчої реєстрації ТЗ (наприклад, "1234") у поле пошуку справа, щоб миттєво знайти її.</li>
+                    </ul>
+                </section>
+
+                <section id="update" class="content-section">
+                    <div class="section-title">
+                        <div class="icon-square bg-warning text-dark"><i class="bi bi-arrow-repeat"></i></div>
+                        <h2>5. Щоденне оновлення даних</h2>
+                    </div>
+                    
+                    <div class="alert-danger-box">
+                        <strong><i class="bi bi-megaphone-fill me-2"></i>КРИТИЧНО ВАЖЛИВО!</strong><br>
+                        Кожен підрозділ (в особі уповноваженої особи) зобов'язаний підтверджувати актуальність даних <strong>щодня до 10:00</strong>. Навіть якщо змін не було.
+                    </div>
+
+                    <p>Кнопка знаходиться у верхньому правому куті екрану, біля назви вашого підрозділу.</p>
+
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <div class="img-card mb-0" onclick="openZoom(this)">
+                                <img src="https://drive.google.com/thumbnail?id=1tICviL94Owr7RQuRwo1JRFfB-HYolj1N&sz=w1200" alt="До">
+                                <span class="img-caption">КРОК 1. Натисніть "Дані оновлено"</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="img-card mb-0" onclick="openZoom(this)">
+                                <img src="https://drive.google.com/thumbnail?id=1Jgf1rN1J42X4Ap-GlxUz7czh1RkYq3hr&sz=w1200" alt="Після">
+                                <span class="img-caption">КРОК 2. Кнопка стане зеленою з часом</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="mt-3">Адміністратор бачить цю інформацію в режимі реального часу і контролює, хто запізнився з оновленням.</p>
+                </section>
+
+                <section id="deploy" class="content-section">
+                    <div class="section-title">
+                        <div class="icon-square bg-danger"><i class="bi bi-send-fill"></i></div>
+                        <h2>6. Створення виїзду</h2>
+                    </div>
+                    <p>Коли машина виїжджає з ППД на завдання, ви повинні створити маршрутний лист.</p>
+                    
+                    <ul class="steps-list">
+                        <li>Натисніть червону кнопку <span class="ui-btn btn-red">ВИЇЗД</span> у верхньому меню.</li>
+                        <li><strong>Оберіть техніку:</strong> Почніть вводити номер або марку в поле "Тягач" чи "Вантажівка". Оберіть машину зі списку.</li>
+                    </ul>
+
+                    <div class="alert-danger-box">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i><strong>Увага!</strong> Ви не зможете обрати машину, яка вже перебуває на виїзді або в ремонті. Вона буде підсвічена червоним або жовтим кольором, і система не дасть її натиснути.
+                    </div>
+
+                    <div class="img-card" onclick="openZoom(this)">
+                        <img src="https://drive.google.com/thumbnail?id=1f2ZTTcf_GsDfBRXujXv6AT32DJ9nkwQV&sz=w1200" alt="Зайнята техніка">
+                        <span class="img-caption">Рис. 5. Приклад: неможливо обрати техніку, яка вже зайнята</span>
+                    </div>
+
+                    <ul class="steps-list" style="counter-reset: step 2;">
+                        <li><strong>Заповніть маршрут:</strong> Вкажіть "Звідки" і "Куди". Поля "Звідки" і "Куди" має інтелектуальний пошук міст — просто почніть писати.</li>
+                        <li>Впишіть <strong>Мету виїзду</strong> (наприклад, "Перевезення ПММ") та <strong>Номер окремого доручення/наказу</strong>.</li>
+                        <li>Натисніть кнопку <strong>"СТВОРИТИ ВИЇЗД"</strong>.</li>
+                    </ul>
+
+                    <div class="img-card" onclick="openZoom(this)">
+                        <img src="https://drive.google.com/thumbnail?id=1HmrmASjYPooK27EbyLIbNcHKlJvBaEJb&sz=w1200" alt="Заповнена форма">
+                        <span class="img-caption">Рис. 6. Зразок правильно заповненої форми виїзду</span>
+                    </div>
+                </section>
+
+                <section id="repair" class="content-section">
+                    <div class="section-title">
+                        <div class="icon-square bg-warning text-dark"><i class="bi bi-tools"></i></div>
+                        <h2>7. Постановка на ремонт</h2>
+                    </div>
+                    <p>Якщо ТЗ несправний, його потрібно перевести у відповідний статус, щоб помилково не задіяли для виїзду.</p>
+                    
+                    <ul class="steps-list">
+                        <li>Натисніть жовту кнопку <span class="ui-btn btn-yellow">РЕМОНТ</span>.</li>
+                        <li>У полі "Техніка" знайдіть потрібну машину.</li>
+                        <li>Опишіть <strong>Причину несправності</strong> (наприклад: "Ремонт ходової частини").</li>
+                        <li>Вкажіть дату початку та орієнтовну дату завершення.</li>
+                        <li>Натисніть "ПІДТВЕРДИТИ".</li>
+                    </ul>
+
+                    <div class="img-card" onclick="openZoom(this)">
+                        <img src="https://drive.google.com/thumbnail?id=1TFkWDOSDO23rb0w_Ui_rwukre_hLyH0w&sz=w1200" alt="Ремонт">
+                        <span class="img-caption">Рис. 7. Форма постановки на ремонт</span>
+                    </div>
+                </section>
+
+                <section id="details" class="content-section">
+                    <div class="section-title">
+                        <div class="icon-square bg-primary"><i class="bi bi-card-checklist"></i></div>
+                        <h2>8. Деталі та Поєднання</h2>
+                    </div>
+                    <p>Біля кожної машини є кнопка з іконкою <strong>ОКА</strong> <i class="bi bi-eye-fill text-primary"></i>. Натисніть її, щоб побачити повну картку автомобіля.</p>
+
+                    <div class="img-card" onclick="openZoom(this)">
+                        <img src="https://drive.google.com/thumbnail?id=1FxNQ5CytdOtQO73Q0VjAadFqwUYOtl51&sz=w1200" alt="Деталі">
+                        <span class="img-caption">Рис. 8. Детальна картка</span>
+                    </div>
+
+                    <h4 class="mt-5 text-primary fw-bold">Функція "Зчеплення" (Автопоїзд)</h4>
+                    <p>Ця функція дозволяє "прив'язати" причіп до тягача. Тоді при створенні виїзду вам не доведеться щоразу обирати причіп — він підтягнеться автоматично.</p>
+                    <ul class="steps-list">
+                        <li>Відкрийте деталі потрібного <strong>Тягача</strong>.</li>
+                        <li>Прокрутіть картку вниз до блоку "Поєднання".</li>
+                        <li>Натисніть кнопку <strong>"Додати зчіпку"</strong>.</li>
+                        <li>Знайдіть причіп у списку і натисніть на нього.</li>
+                    </ul>
+                    <div class="img-card" onclick="openZoom(this)">
+                        <img src="https://drive.google.com/thumbnail?id=1A-wj9Nu4QNpcAbXvcfFTRwLGIqZUXVIS&sz=w1200" alt="Зчеплення">
+                        <span class="img-caption">Рис. 9. Панель керування зчепленням</span>
+                    </div>
+                </section>
+
+                <section id="finish" class="content-section">
+                    <div class="section-title">
+                        <div class="icon-square bg-success"><i class="bi bi-flag-fill"></i></div>
+                        <h2>9. Завершення завдань</h2>
+                    </div>
+                    <p>Коли машина повертається в підрозділ або виходить з ремонту, її статус потрібно змінити на "Вільна".</p>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="card h-100 border-danger border-2 shadow-sm img-card">
+                                <div class="card-body">
+                                    <h5 class="text-danger fw-bold"><i class="bi bi-truck me-2"></i>Повернення з виїзду</h5>
+                                    <hr>
+                                    <ol class="small mb-0">
+                                        <li class="mb-2">Виберіть ТЗ в списку (вона світиться червоним).</li>
+                                        <li class="mb-2">Натисніть червону кнопку <i class="bi bi-file-earmark-text"></i> справа.</li>
+                                        <li class="mb-2">У вікні натисніть зелену кнопку <strong>"ЗАВЕРШИТИ ВИЇЗД"</strong>.</li>
+                                        <li>Вкажіть фактичну дату та час повернення.</li>
+                                    </ol>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 border-warning border-2 shadow-sm img-card">
+                                <div class="card-body">
+                                    <h5 class="text-warning text-dark fw-bold"><i class="bi bi-tools me-2"></i>Завершення ремонту</h5>
+                                    <hr>
+                                    <ol class="small mb-0">
+                                        <li class="mb-2">Виберіть ТЗ (вона світиться жовтим).</li>
+                                        <li class="mb-2">Натисніть жовту кнопку <i class="bi bi-wrench"></i> справа.</li>
+                                        <li class="mb-2">Натисніть <strong>"ЗАВЕРШИТИ РЕМОНТ"</strong>.</li>
+                                        <li>ТЗ автоматично стане "Справною" (зеленою).</li>
+                                    </ol>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="map" class="content-section">
+                    <div class="section-title">
+                        <div class="icon-square bg-dark"><i class="bi bi-map-fill"></i></div>
+                        <h2>10. Карта та Моніторинг</h2>
+                    </div>
+                    <p>Натисніть чорну кнопку <span class="ui-btn btn-dark">КАРТА</span> для переходу в режим ситуаційного центру.</p>
+                    
+                    <div class="img-card" onclick="openZoom(this)">
+                        <img src="https://drive.google.com/thumbnail?id=1oZoxQET_XCik1YFcRztBO2L1riuxZvN5&sz=w1200" alt="Карта загальна">
+                        <span class="img-caption">Рис. 10. Загальний вигляд карти</span>
+                    </div>
+
+                    <h4 class="mt-4 fw-bold">Як побачити машини в дорозі?</h4>
+                    <p>Зліва на карті натисніть червону кнопку <strong>"Маршрути"</strong>. З'явиться список всіх активних переміщень по маршруту.</p>
+                    <p>Якщо клікнути на конкретну ТЗ в цьому списку, карта покаже її маршрут синьою лінією.</p>
+                    
+                    <div class="img-card" onclick="openZoom(this)">
+                        <img src="https://drive.google.com/thumbnail?id=1g51yfRndgXBJZ5yr6laZWmrHyRfr2Akz&sz=w1200" alt="Активні маршрути">
+                        <span class="img-caption">Рис. 11. Панель активних виїздів</span>
+                    </div>
+                </section>
+
+                <section id="maint" class="content-section">
+                    <div class="section-title">
+                        <div class="icon-square bg-secondary"><i class="bi bi-cone-striped"></i></div>
+                        <h2>11. Технічні роботи</h2>
+                    </div>
+                    <p>Іноді система потребує оновлення програмного забезпечення. У цей час вхід для користувачів блокується.</p>
+                    <div class="info-box">
+                        Якщо ви бачите екран, як на зображенні нижче, це означає, що адміністратори проводять оновлення. Не хвилюйтеся, доступ відновиться автоматично, як тільки роботи закінчаться. Просто спробуйте увійти пізніше.
+                    </div>
+                    <div class="img-card" onclick="openZoom(this)">
+                        <img src="https://drive.google.com/thumbnail?id=1yIFcNORYCcdGiD1ygKJAMh6_ywEABAEM&sz=w1200" alt="Тех роботи">
+                        <span class="img-caption">Рис. 12. Екран "Технічні роботи"</span>
+                    </div>
+                </section>
+
+                <section id="admin" class="content-section">
+                    <div class="section-title">
+                        <div class="icon-square bg-secondary"><i class="bi bi-shield-lock-fill"></i></div>
+                        <h2>12. Для Адміністратора</h2>
+                    </div>
+
+                    <div id="adminLockScreen" class="admin-lock-screen" onclick="unlockAdmin()">
+                        <i class="bi bi-lock-fill lock-icon"></i>
+                        <h4 class="fw-bold text-muted">Розділ захищено</h4>
+                        <p class="text-muted small">Натисніть, щоб ввести пароль доступу</p>
+                    </div>
+
+                    <div id="adminContent" class="d-none mt-4">
+                        <div class="alert alert-success border-0 shadow-sm"><i class="bi bi-unlock-fill me-2"></i>Доступ відкрито</div>
+                        
+                        <p>Ця панель дозволяє керувати користувачами та переглядати архіви.</p>
+                        <div class="img-card" onclick="openZoom(this)">
+                            <img src="https://drive.google.com/thumbnail?id=1rXAmC41KnUjiQh1B7gjX4YAxaokLwEEP&sz=w1200" alt="Панель Адміна">
+                            <span class="img-caption">Рис. 13. Панель інструментів адміністратора</span>
+                        </div>
+
+                        <div class="accordion shadow-sm" id="adminAcc">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header"><button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#adm1">1. Архіви (Історія)</button></h2>
+                                <div id="adm1" class="accordion-collapse collapse show"><div class="accordion-body">
+                                    <p>Тут зберігається історія всіх виїздів та ремонтів. Ви можете знайти будь-який запис за минулий час, використовуючи пошук, та роздрукувати звіт.</p>
+                                    <div class="img-card mb-0" onclick="openZoom(this)"><img src="https://drive.google.com/thumbnail?id=1DiZrWmJ6_wTxkomppu8C7W4sI3VkiBTZ&sz=w1200" alt="Архів"></div>
+                                </div></div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header"><button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#adm2">2. Користувачі та Сповіщення</button></h2>
+                                <div id="adm2" class="accordion-collapse collapse">
+                                    <div class="accordion-body">
+                                        
+                                        <h5 class="text-primary mt-2">Email-сповіщення</h5>
+                                        <p>Адміністратор отримує автоматичні листи на пошту в таких випадках:</p>
+                                        
+                                        <div class="row g-3">
+                                            <div class="col-md-4">
+                                                <div class="img-card mb-2 mt-0" onclick="openZoom(this)">
+                                                    <img src="https://drive.google.com/thumbnail?id=1as5TbCtRrLxHBoFq2xEoMvtlcf6VaJlW&sz=w1200" alt="Email 1">
+                                                    <span class="img-caption" style="font-size: 0.75rem;">Реєстрація користувача</span>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="img-card mb-2 mt-0" onclick="openZoom(this)">
+                                                    <img src="https://drive.google.com/thumbnail?id=1oBxk-w4fTSWnxzXK-EySOI4co_sURt2C&sz=w1200" alt="Email 2">
+                                                    <span class="img-caption" style="font-size: 0.75rem;">Запит на підрозділ</span>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="img-card mb-2 mt-0" onclick="openZoom(this)">
+                                                    <img src="https://drive.google.com/thumbnail?id=1ZTrV15IC02D8vZUXgKAO4of6tvG5jJrR&sz=w1200" alt="Email 3">
+                                                    <span class="img-caption" style="font-size: 0.75rem;">Сповіщення адміну</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <hr class="my-4">
+
+                                        <h5 class="text-primary">Підтвердження користувачів</h5>
+                                        <p>У таблиці "Список користувачів" з'явився перемикач (повзунок) в колонці "Статус".</p>
+                                        <ul>
+                                            <li><span class="badge bg-warning text-dark">Жовтий рядок</span> — користувач подав заявку, але ще не перевірений.</li>
+                                            <li><strong>Що робити:</strong> Натисніть на перемикач, щоб активувати доступ. Після цього користувач зможе увійти в систему.</li>
+                                        </ul>
+                                        
+                                        <div class="img-card mb-0" onclick="openZoom(this)">
+                                            <img src="https://drive.google.com/thumbnail?id=1HpaTbjll_uN7hWwGEFa3SYZ5rphOrja4&sz=w1200" alt="Користувачі">
+                                            <span class="img-caption">Рис. 14. Активація доступу (Повзунок)</span>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="lightbox">
+        <span class="lightbox-close" onclick="closeZoom()">&times;</span>
+        <img id="lightbox-img" src="">
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // === 1. ПОШУК ===
+        document.getElementById('searchInput').addEventListener('keyup', function() {
+            let filter = this.value.toLowerCase();
+            let sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => {
+                section.style.display = section.innerText.toLowerCase().includes(filter) ? "" : "none";
+            });
+        });
+
+        // === 2. ЗУМ (REAL FULLSCREEN) ===
+        function openZoom(card) {
+            let src = card.querySelector('img').src;
+            document.getElementById('lightbox-img').src = src;
+            let lb = document.getElementById('lightbox');
+            lb.style.display = 'flex';
+            setTimeout(() => lb.classList.add('show'), 10);
+        }
+
+        function closeZoom() {
+            let lb = document.getElementById('lightbox');
+            lb.classList.remove('show');
+            setTimeout(() => lb.style.display = 'none', 300);
+        }
+        
+        document.getElementById('lightbox').onclick = function(e) { if(e.target !== document.getElementById('lightbox-img')) closeZoom(); }
+        document.addEventListener('keydown', function(e) { if(e.key === "Escape") closeZoom(); });
+
+        // === 3. ADMIN UNLOCK ===
+        function unlockAdmin() {
+            let pass = prompt("Введіть код доступу до розділу:");
+            if (pass === "1") {
+                document.getElementById('adminLockScreen').style.display = 'none';
+                document.getElementById('adminContent').classList.remove('d-none');
+            } else if (pass !== null) {
+                alert("Невірний код! Доступ заборонено.");
+            }
+        }
+        
+        // === МОБІЛЬНЕ МЕНЮ ===
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('mobile-overlay').classList.toggle('active');
+        }
+
+        // Закривати меню при кліку на посилання
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if(window.innerWidth < 992) toggleMenu();
+            });
+        });
+    </script>
+</body>
+</html>
